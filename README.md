@@ -53,7 +53,8 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 | `assets/app.js`, `assets/app.css` | Xử lý hiển thị và giao diện |
 | `assets/am-lich.js` | Đổi dương ↔ âm lịch |
 | `assets/an-sao.js` | An sao lá số |
-| `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (dùng cho bot sau này) |
+| `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (web + bot) |
+| `bot-cf/` | Bot Telegram trên Cloudflare Worker |
 | `tests/kiem-tra.js` | Kiểm tra tự động: `node tests/kiem-tra.js` |
 | `data/laso-19012001.json` | Dữ liệu 13 lá số |
 | `data/luan-giai-19012001.json` | 156 luận giải |
@@ -66,11 +67,12 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 
 ## Bot Telegram
 
-- Thư mục `bot/` + 2 workflow `.github/workflows/bot-*.yml` (chạy trên GitHub Actions).
-- Lệnh trong group: `/dangky`, `/huy`, `/tuannay`, `/thangnay`, `/laso`, `/help`; bot trả lời sau 5–15 phút.
-- Bản tin tuần 19h Chủ nhật, bản tin tháng 19h hôm trước mùng 1 âm (ghi khoảng ngày dương lịch).
-- Ngày giờ sinh đăng ký lưu **công khai** trong `bot/dang-ky.json`.
-- Cần Secret `TELEGRAM_BOT_TOKEN`. Test: `node tests/kiem-tra-bot.js`.
+- Chạy trên **Cloudflare Worker** (`bot-cf/`): trả lời ngay, đăng ký bằng nút bấm, danh sách lưu trong Cloudflare KV (không công khai).
+- Code dán lên Cloudflare: `bot-cf/dist/worker.js` (tự sinh: `node bot-cf/build.js`). Test: `node bot-cf/test/kiem-tra-worker.mjs`.
+- Bot đọc lời giải từ `data/luan-giai/van-mau-bot.json` (sinh cùng lúc với worker.js; upload cùng `van-mau.json` khi đổi dữ liệu).
+- Lệnh: `/dangky`, `/tuannay`, `/thangnay`, `/laso`, `/ds`, `/huy`, `/help`.
+- Bản tin tuần 19h Chủ nhật, bản tin tháng 19h hôm trước mùng 1 âm (Cron Trigger `*/2 12 * * *`).
+- Bản cũ chạy bằng GitHub Actions (`bot/`, `.github/workflows/bot-*.yml`) đã ngừng dùng; tắt 2 workflow trong tab Actions.
 
 ## Đang phát triển
 
