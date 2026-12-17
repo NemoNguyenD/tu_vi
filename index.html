@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7a1f1f">
+<meta name="description" content="Xem lá số Tử Vi: 13 phương án giờ sinh 19/01/2001 kèm luận giải.">
+<title>Tử Vi · Lá số</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="data/laso-19012001.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<header class="top">
+  <h1>Tử Vi · Lá số</h1>
+  <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
+</header>
+
+<details class="form-box" id="formBox">
+  <summary>Lập lá số theo ngày giờ sinh</summary>
+  <form id="f" autocomplete="off">
+    <div class="row">
+      <label>Ngày<input name="d" type="number" inputmode="numeric" min="1" max="31" required></label>
+      <label>Tháng<input name="m" type="number" inputmode="numeric" min="1" max="12" required></label>
+      <label>Năm<input name="y" type="number" inputmode="numeric" min="1900" max="2100" required></label>
+    </div>
+    <div class="row">
+      <div class="seg" role="radiogroup" aria-label="Loại lịch">
+        <button type="button" data-lich="duong" role="radio" aria-checked="true">Dương lịch</button>
+        <button type="button" data-lich="am" role="radio" aria-checked="false">Âm lịch</button>
+      </div>
+      <label class="chk" id="nhuanBox" hidden><input type="checkbox" name="nhuan"> Tháng nhuận</label>
+    </div>
+    <div class="row">
+      <label>Giờ<select name="h"></select></label>
+      <label>Phút<select name="mi"></select></label>
+      <div class="seg" role="radiogroup" aria-label="Giới tính">
+        <button type="button" data-gt="nam" role="radio" aria-checked="true">Nam</button>
+        <button type="button" data-gt="nu" role="radio" aria-checked="false">Nữ</button>
+      </div>
+    </div>
+    <p class="ferr" id="ferr" role="alert"></p>
+    <div class="row">
+      <button type="submit" class="btn">Lập lá số</button>
+      <button type="button" class="btn ghost" data-mau="1">Xem 13 lá số mẫu</button>
+    </div>
+    <p class="hint">Sinh 23:00–23:59 được an theo ngày hôm sau (giờ Tý muộn), như lá số mẫu. Không lưu dữ liệu đã nhập.</p>
+  </form>
+</details>
+
+<nav class="hours" id="hours" aria-label="Chọn giờ sinh"></nav>
+
+<div class="opts" id="opts">
+  <span>Tứ Hóa năm Canh:</span>
+  <div class="seg" role="radiogroup" aria-label="Hệ Tứ Hóa">
+    <button type="button" data-hoa="A" role="radio">Cách A</button>
+    <button type="button" data-hoa="B" role="radio">Cách B</button>
+  </div>
+</div>
+
+<main class="layout">
+  <section class="board" id="board" aria-label="Lá số 12 cung"></section>
+  <aside class="detail" id="detail" aria-live="polite"></aside>
+</main>
+
+<footer class="foot">
+  <p>Lá số mẫu và luận giải: trích nguyên văn từ repo <a href="https://github.com/ngngoc5201-boop/tuvi-12-gio" rel="noopener">tuvi-12-gio</a>. Không thêm suy diễn.</p>
+  <p>An sao theo quy tắc mã nguồn mở <a href="https://github.com/doanguyen/lasotuvi" rel="noopener">lasotuvi</a> (MIT); âm lịch theo thuật toán Hồ Ngọc Đức.</p>
+  <p>Chỉ phục vụ nghiên cứu Tử Vi truyền thống; không dùng để xác minh giờ sinh hay dự báo chắc chắn.</p>
+</footer>
+
+<noscript><p class="err">Cần bật JavaScript để xem lá số.</p></noscript>
+<script src="assets/am-lich.js" defer></script>
+<script src="assets/an-sao.js" defer></script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
