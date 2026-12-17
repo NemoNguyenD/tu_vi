@@ -152,6 +152,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lg-q{background:var(--tp);border-left:3px solid var(--acc2);padding:4px 8px;font-size:13.5px!important}
 .tag-vm,.tag-tr,.tag-draft{display:inline-block;font-size:10.5px;font-weight:700;border-radius:3px;padding:0 5px;color:#fff;vertical-align:1px}
 .tag-vm{background:var(--blue)}.tag-muon{display:inline-block;font-size:10.5px;border:1px solid var(--acc2);color:var(--acc2);border-radius:3px;padding:0 5px}.tag-tr{background:var(--acc2)}.tag-draft{background:#888}
+.lg-q.b{border-left-color:var(--blue)}
 .lg-draft{color:var(--acc2);font-weight:600}
 
 /* ---------- in A4 ---------- */
@@ -166,9 +167,12 @@ button{font:inherit;color:inherit;cursor:pointer}
   .lg-item p{font-size:10pt}
   .layout,.layout.full{display:block}
   .board-wrap{overflow:visible!important}
-  .board.full{min-width:0;width:100%;height:268mm;grid-template-rows:repeat(4,1fr);border-width:1.5px;--t:#000}
+  /* cao 238mm: vừa 1 trang A4/Letter kể cả khi trình duyệt (Safari, điện thoại) tự thêm lề và đầu/chân trang */
+  .board.full{min-width:0;width:100%;height:238mm;grid-template-rows:repeat(4,minmax(0,1fr));border-width:1.5px;--t:#000;break-inside:avoid;page-break-inside:avoid}
+  .fc{overflow:hidden}
+  .board-wrap{break-inside:avoid;page-break-inside:avoid}
   .fc.sel,.fc.tp{background:#fff;outline:0}
-  .fc{font-size:7.6pt;line-height:1.28;padding:2px 3px}
+  .fc{font-size:7.2pt;line-height:1.25;padding:2px 3px}
   .fh,.fb{font-size:7pt}.fp{font-size:7.8pt}.fm{font-size:8pt}
   .ftitle{font-size:15pt}.fcen table{font-size:8.5pt}
   .tt-bar{font-size:7pt}

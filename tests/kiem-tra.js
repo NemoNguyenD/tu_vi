@@ -84,6 +84,12 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   log(kho.muc.filter(m => m.id.startsWith('D4')).length === 34, 'đủ 34 mục đợt 4');
   // đợt 5: phụ tinh 11 cung
   log(kho.muc.filter(m => m.id.startsWith('D5')).length === 104, 'đủ 104 mục đợt 5');
+  // đợt 6: trích nhóm B
+  const qb = kho.muc.flatMap(m => (m.trich || []).filter(q => q.nhom === 'B'));
+  log(qb.filter(q => /Đại Toàn/.test(q.nguon)).length === 275, 'đợt 6: 275 câu Tử Vi Đại Toàn');
+  log(qb.filter(q => /Vũ Tài Lục/.test(q.nguon)).length === 178, 'đợt 7: 178 câu Vũ Tài Lục');
+  log(qb.filter(q => /Thực Hành/.test(q.nguon)).length === 89, 'đợt 8: 89 câu Tử Vi Thực Hành');
+  log(qb.every(q => q.nguyen_van.split(' ').length <= 46 && /tr\.\d+/.test(q.nguon)), 'trích nhóm B ngắn, có số trang');
   const pm = LG.ghep(hanh, kho, true).phan1.find(p => p.cung === 'Phu Thê').muc.map(m => m.dieu_kien.sao[0]);
   const pmStars = Object.values(hanh.houses).find(x => x.palace === 'Phu Thê').stars.map(s => s.name);
   log(pm.filter(s => ['Tả Phù', 'Hữu Bật', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Văn Xương', 'Văn Khúc', 'Thiên Khôi', 'Thiên Việt'].includes(s)).every(s => pmStars.includes(s)), 'phụ tinh Phu Thê chỉ hiện khi có sao');
