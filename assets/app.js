@@ -249,7 +249,7 @@
     var r = window.LuanGiai.ghep(engChart(), kho, st.nhap), html = '';
     if (st.nhap) html += '<p class="lg-draft">Đang xem cả bản nháp chưa duyệt.</p>';
     var doan = function (m) {
-      var t = '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p><span class="tag-vm">Văn mẫu</span> ' + esc(m.van_mau) + (m.duyet ? '' : ' <span class="tag-draft">nháp</span>') + '</p>';
+      var t = '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p><span class="tag-vm">Văn mẫu</span> ' + (m.muon ? '<span class="tag-muon">' + esc(m.muon) + '</span> ' : '') + esc(m.van_mau) + (m.van_can ? ' ' + esc(m.van_can) : '') + (m.duyet ? '' : ' <span class="tag-draft">nháp</span>') + '</p>';
       (m.trich || []).forEach(function (q) {
         t += '<p class="lg-q"><span class="tag-tr">Trích</span> ' + esc(q.nguyen_van) + (q.dich ? '<br><i>Dịch: ' + esc(q.dich) + '</i>' : '') +
           '<br><small>Nguồn: ' + (q.url ? '<a href="' + esc(q.url) + '" rel="noopener" target="_blank">' + esc(q.nguon) + '</a>' : esc(q.nguon)) + (q.nhom === 'A' && q.dich ? ' · bản dịch do AI thực hiện' : '') + '</small></p>';

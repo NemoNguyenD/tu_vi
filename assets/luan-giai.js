@@ -34,7 +34,24 @@
         if (!cung.length && !(m.chu_de || []).length) return;
         if (cung.length && khop(m.dieu_kien, h, chart)) list.push(m);
       });
+      // cung vô chính diệu có mục "mượn đối cung": xét thêm chính tinh ở cung đối diện (sách nêu ở mục Tử Tức)
+      if (h && list.some(function (m) { return m.muon_doi_cung; })) {
+        var doi = null, idDoi = ((h.id + 5) % 12) + 1;
+        for (var k in chart.houses) if (chart.houses[k].id === idDoi) doi = chart.houses[k];
+        if (doi && doi.main.length) muc.forEach(function (m) {
+          var dk = m.dieu_kien;
+          if ((dk.cung || []).indexOf(palace) < 0 || dk.vcd || (dk.chi && dk.chi.length) || !(dk.sao || []).length) return;
+          if (dk.sao.every(function (s) { return doi.main.indexOf(s) >= 0; })) list.push(Object.assign({}, m, { muon: 'Mượn sao đối cung ' + doi.palace + ' (' + doi.chi + ')', uu_tien: (m.uu_tien || 0) - 1 }));
+        });
+      }
       list.sort(function (a, b) { return (b.uu_tien || 0) - (a.uu_tien || 0); });
+      // câu theo can năm sinh: chỉ giữ câu ứng với can của lá số
+      var can = chart.thien_ban ? chart.thien_ban.nam.split(' ')[0] : '';
+      list = list.map(function (m) {
+        if (!m.theo_can || !m.theo_can.length) return m;
+        var hit = m.theo_can.filter(function (t) { return t.can.indexOf(can) >= 0; }).map(function (t) { return t.van; });
+        return Object.assign({}, m, { van_can: hit.length ? hit.join(' ') : 'Sách không nêu riêng cho người sinh năm ' + can + ' ở vị trí này.' });
+      });
       return { cung: palace, chi: h ? h.chi : '', muc: list };
     });
     var daDung = {};

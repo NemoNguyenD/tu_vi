@@ -61,11 +61,45 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   log(kho.muc.every(m => m.id && m.van_mau && m.dieu_kien && Array.isArray(m.trich)), 'kho văn mẫu đúng cấu trúc');
   const hanh = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false });
   const r1 = LG.ghep(hanh, kho, true), r0 = LG.ghep(hanh, kho, false);
-  log(r1.phan1[0].cung === 'Mệnh' && r1.phan1[0].muc.map(m => m.dieu_kien.sao[0]).join() === 'Thiên Phủ', 'Mệnh Thiên Phủ ghép đúng mục');
+  log(r1.phan1[0].cung === 'Mệnh' && r1.phan1[0].muc.filter(m => m.id.startsWith('D1')).map(m => m.dieu_kien.sao[0]).join() === 'Thiên Phủ', 'Mệnh Thiên Phủ ghép đúng mục');
   log(r0.phan1.every(p => kho.muc.filter(m => m.duyet).length || p.muc.length === 0), 'bản chính ẩn mục chưa duyệt');
   const ty = AS.lapLaSo({ d: 19, m: 1, y: 2001, h: 0, mi: 30, nam: true });
-  log(LG.ghep(ty, kho, true).phan1[0].muc.map(m => m.dieu_kien.sao[0]).sort().join() === 'Phá Quân,Tử Vi', 'Mệnh Tử Vi + Phá Quân: 2 mục');
+  log(LG.ghep(ty, kho, true).phan1[0].muc.filter(m => m.id.startsWith('D1')).map(m => m.dieu_kien.sao[0]).sort().join() === 'Phá Quân,Tử Vi', 'Mệnh Tử Vi + Phá Quân: 2 mục');
   log(LG.ghep(ty, kho, true).phan1.length === 12 && LG.ghep(ty, kho, true).phan2.length === 6, 'đủ 12 cung + 6 chủ đề');
+  // đợt 2: theo vị trí + can năm sinh
+  const m2 = LG.ghep(ty, kho, true).phan1[0].muc.filter(m => m.id.startsWith('D2'));
+  log(m2.length === 2 && m2.every(m => m.dieu_kien.chi.includes('Sửu')), 'Mệnh tại Sửu: 2 mục theo vị trí');
+  log(/Canh/.test(m2.find(m => m.dieu_kien.sao[0] === 'Tử Vi').van_can) && /không nêu riêng/.test(m2.find(m => m.dieu_kien.sao[0] === 'Phá Quân').van_can), 'chọn đúng câu theo can Canh');
+  const h2 = LG.ghep(hanh, kho, true).phan1[0].muc.find(m => m.id.startsWith('D2'));
+  log(h2 && h2.dieu_kien.chi.includes('Hợi') && /Tân/.test(h2.van_can), 'Thiên Phủ tại Hợi, tuổi Tân');
+  log(kho.muc.filter(m => m.id.startsWith('D2')).length === 97, 'đủ 97 mục đợt 2');
+  // đợt 3: 11 cung còn lại + phần 2 theo chủ đề
+  log(kho.muc.filter(m => m.id.startsWith('D3')).length === 149, 'đủ 149 mục đợt 3');
+  const r3 = LG.ghep(hanh, kho, true);
+  const pt = r3.phan1.find(p => p.cung === 'Phu Thê');
+  log(pt.muc.some(m => m.id.startsWith('D3') && m.dieu_kien.sao[0] === 'Phá Quân') && pt.muc.some(m => m.dieu_kien.sao[0] === 'Liêm Trinh'), 'Phu Thê (Dậu: Phá Quân + Liêm Trinh) ghép đủ 2 sao');
+  log(r3.phan2.find(p => p.chu_de === 'Tình cảm và hôn nhân').muc.length === pt.muc.filter(m => (m.chu_de || []).length).length, 'phần 2 lấy lại đúng các mục phần 1');
+  log(r3.phan1.find(p => p.cung === 'Tài Bạch').muc.every(m => !/^D[123]/.test(m.id)), 'Tài Bạch vô chính diệu: không có mục chính tinh');
+  // đợt 4: phụ tinh Mệnh + vô chính diệu
+  log(kho.muc.filter(m => m.id.startsWith('D4')).length === 34, 'đủ 34 mục đợt 4');
+  // đợt 5: phụ tinh 11 cung
+  log(kho.muc.filter(m => m.id.startsWith('D5')).length === 104, 'đủ 104 mục đợt 5');
+  const pm = LG.ghep(hanh, kho, true).phan1.find(p => p.cung === 'Phu Thê').muc.map(m => m.dieu_kien.sao[0]);
+  const pmStars = Object.values(hanh.houses).find(x => x.palace === 'Phu Thê').stars.map(s => s.name);
+  log(pm.filter(s => ['Tả Phù', 'Hữu Bật', 'Lộc Tồn', 'Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Văn Xương', 'Văn Khúc', 'Thiên Khôi', 'Thiên Việt'].includes(s)).every(s => pmStars.includes(s)), 'phụ tinh Phu Thê chỉ hiện khi có sao');
+  const mH = LG.ghep(hanh, kho, true).phan1[0].muc.map(m => m.dieu_kien.sao.join('+'));
+  log(mH.includes('Thiên Mã'), 'Mệnh Hạnh có mục Thiên Mã');
+  // tìm 1 lá số có Tử Tức vô chính diệu để thử mượn đối cung
+  let ok = false;
+  for (let d = 1; d <= 28 && !ok; d++) {
+    const c = AS.lapLaSo({ d, m: 3, y: 1990, h: 10, mi: 0, nam: true }), tt = Object.values(c.houses).find(x => x.palace === 'Tử Tức');
+    if (tt.main.length) continue;
+    const doi = Object.values(c.houses).find(x => x.id === ((tt.id + 5) % 12) + 1);
+    if (!doi.main.length) continue;
+    const p = LG.ghep(c, kho, true).phan1.find(x => x.cung === 'Tử Tức');
+    ok = p.muc.some(m => m.muc || m.muon) && p.muc.filter(m => m.muon).every(m => doi.main.includes(m.dieu_kien.sao[0]));
+  }
+  log(ok, 'Tử Tức vô chính diệu mượn sao đối cung');
 }
 console.log(`KẾT QUẢ: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);
