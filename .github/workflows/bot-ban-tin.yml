@@ -1,7 +1,7 @@
 name: Bot Telegram - bản tin
 on:
   schedule:
-    - cron: '0 12 * * *'    # 19:00 giờ Việt Nam mỗi ngày; tự chọn gửi tuần (Chủ nhật) / tháng (hôm trước mùng 1 âm)
+    - cron: '0 12 * * *'
   workflow_dispatch:
     inputs:
       kieu:
