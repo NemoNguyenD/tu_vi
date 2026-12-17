@@ -53,5 +53,19 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   n.sao_luu.forEach(x => { const k = x.name.replace(/ \(.*\)$/, ''); if (hoa[k]) log(AS.CHI[x.pos] === hoa[k], 'lưu Tứ Hóa ' + k); });
   console.log('5. Thiên bàn/bàn đầy đủ so ảnh tuvi.vn: xong');
 }
+
+// 6. Ghép luận giải từ kho văn mẫu
+{
+  const LG = require('../assets/luan-giai.js');
+  const kho = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/luan-giai/van-mau.json'), 'utf8'));
+  log(kho.muc.every(m => m.id && m.van_mau && m.dieu_kien && Array.isArray(m.trich)), 'kho văn mẫu đúng cấu trúc');
+  const hanh = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false });
+  const r1 = LG.ghep(hanh, kho, true), r0 = LG.ghep(hanh, kho, false);
+  log(r1.phan1[0].cung === 'Mệnh' && r1.phan1[0].muc.map(m => m.dieu_kien.sao[0]).join() === 'Thiên Phủ', 'Mệnh Thiên Phủ ghép đúng mục');
+  log(r0.phan1.every(p => kho.muc.filter(m => m.duyet).length || p.muc.length === 0), 'bản chính ẩn mục chưa duyệt');
+  const ty = AS.lapLaSo({ d: 19, m: 1, y: 2001, h: 0, mi: 30, nam: true });
+  log(LG.ghep(ty, kho, true).phan1[0].muc.map(m => m.dieu_kien.sao[0]).sort().join() === 'Phá Quân,Tử Vi', 'Mệnh Tử Vi + Phá Quân: 2 mục');
+  log(LG.ghep(ty, kho, true).phan1.length === 12 && LG.ghep(ty, kho, true).phan2.length === 6, 'đủ 12 cung + 6 chủ đề');
+}
 console.log(`KẾT QUẢ: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

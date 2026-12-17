@@ -1,0 +1,341 @@
+{
+ "phien_ban": "2026-12-17",
+ "muc": [
+  {
+   "id": "D1-001",
+   "dieu_kien": {
+    "sao": [
+     "Tử Vi"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Tử Vi thủ Mệnh: sách tả người trung hậu, chín chắn, khiêm cung và ngay thẳng. Nếu có Thiên Phủ, Thiên Tướng, Tả Phù, Hữu Bật, Thái Dương, Thái Âm, Văn Xương, Văn Khúc hội ở tam hợp thì sách luận được hưởng lộc lớn; gặp Phá Quân đồng cung thì sách xếp vào hạng làm việc dưới quyền (lại viên).",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "为人忠厚老成，谦恭耿直",
+     "dich": "Làm người trung hậu, chín chắn, khiêm cung, ngay thẳng.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-002",
+   "dieu_kien": {
+    "sao": [
+     "Thiên Cơ"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thiên Cơ thủ Mệnh: sách tả người tính nóng vội nhưng lòng nhân hậu, nhiều mưu tính, hay thay đổi cách làm. Đi cùng Thiên Lương thì giỏi bàn mưu lược; nếu thêm Cự Môn, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Hóa Kỵ thì sách luận là cách kém, dù có tài quan cũng không bền, hợp kinh doanh hoặc nghề khéo tay.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "性急心慈，机谋多变",
+     "dich": "Tính gấp, lòng từ, mưu cơ nhiều biến đổi.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-003",
+   "dieu_kien": {
+    "sao": [
+     "Thái Dương"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thái Dương thủ Mệnh: sách tả người lòng nhân từ, thích giúp đỡ người khác; sinh ban ngày thì Thái Dương sáng, sinh ban đêm thì kém. Miếu vượng thì sách luận suốt đời phú quý; hãm địa thì dù có Hóa Quyền, Hóa Lộc vẫn kém, trước siêng sau lười, thành bại không đều, ra ngoài xa tổ thì tốt hơn.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "庙旺终身富贵，陷地虽化权禄也凶",
+     "dich": "Miếu vượng thì suốt đời giàu sang; hãm địa dù hóa Quyền, Lộc cũng xấu.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-004",
+   "dieu_kien": {
+    "sao": [
+     "Vũ Khúc"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Vũ Khúc thủ Mệnh: sách tả người tính cương quyết, quả đoán, lòng thẳng không ác ý. Miếu địa đi cùng Văn Xương, Văn Khúc thì văn võ đều giỏi, người làm văn học rộng tài nhiều; hãm địa thì hợp nghề khéo tay, gặp thêm Liêm Trinh, Phá Quân, Kình Dương, Hóa Kỵ, Địa Không, Địa Kiếp xung phá thì sách luận phá gia bại tổ.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "武曲性刚果决，心直无毒",
+     "dich": "Vũ Khúc tính cứng rắn quả quyết, lòng thẳng không độc.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-005",
+   "dieu_kien": {
+    "sao": [
+     "Thiên Đồng"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thiên Đồng thủ Mệnh: sách tả người nhân từ, ngay thẳng; miếu địa thì dáng đầy đặn, sáng sủa. Gặp Thiên Lương, Tả Phù, Hữu Bật hội họp thì tài quan đều tốt; gặp Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Hóa Kỵ xung hợp thì sách luận cô đơn, tổn tướng mạo, có bệnh về mắt.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "天同入庙肥满清明，仁慈耿直",
+     "dich": "Thiên Đồng miếu địa thì đầy đặn sáng sủa, nhân từ ngay thẳng.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-006",
+   "dieu_kien": {
+    "sao": [
+     "Liêm Trinh"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Liêm Trinh thủ Mệnh: sách tả người tính cứng, hay nổi nóng tranh cãi. Miếu địa thì quý về võ nghiệp; gặp Thiên Phủ, Thiên Tướng, Tả Hữu, Khoa Quyền Lộc, Lộc Tồn đồng cung thì phú quý; gặp Kình Dương đồng cung thì nhiều thị phi. Sách nói Liêm Trinh mừng nhất có Thiên Tướng đồng cung vì hóa giải được tính xấu.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "此星最喜天相同宫能化其恶",
+     "dich": "Sao này mừng nhất có Thiên Tướng đồng cung, hóa giải được cái xấu của nó.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-007",
+   "dieu_kien": {
+    "sao": [
+     "Thiên Phủ"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thiên Phủ thủ Mệnh: sách tả người tính ôn hòa, thông minh tuấn tú, học rộng, ứng biến giỏi, có khả năng giải tai ách. Mừng gặp Tử Vi, Văn Xương, Văn Khúc, Tả Hữu, Lộc Tồn, Khôi Việt, Quyền Lộc; gặp Kình Dương, Đà La, Hỏa Tinh, Linh Tinh hội hợp thì sách nói dễ thành gian trá.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "心性温和，聪明俊秀，博学机变，能解一切灾厄",
+     "dich": "Tâm tính ôn hòa, thông minh tuấn tú, học rộng ứng biến, giải được mọi tai ách.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-008",
+   "dieu_kien": {
+    "sao": [
+     "Thái Âm"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thái Âm thủ Mệnh: sách tả người tính ôn hòa, thanh tú, ngay thẳng, thông minh, học rộng, giỏi văn chương. Hãm địa thì dù hóa Khoa, Quyền, Lộc sách vẫn luận là xấu, ra ngoài xa tổ thì tốt hơn; gặp thêm Kình Dương, Đà La, Hỏa Tinh, Linh Tinh thì sách luận dễ sa vào tửu sắc.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "心性温和，清秀耿直聪明",
+     "dich": "Tâm tính ôn hòa, thanh tú, ngay thẳng, thông minh.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-009",
+   "dieu_kien": {
+    "sao": [
+     "Tham Lang"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Tham Lang thủ Mệnh: sách tả người tính khí thất thường, hay tính toán, làm việc gấp gáp, không chịu được yên tĩnh, muốn khéo lại hóa vụng, ham vui chơi. Miếu địa thường giỏi võ nghệ; hãm địa gặp Kình Dương, Đà La, Hóa Kỵ thì sách luận cô bần, tổn tướng.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "心多计较，作事急速不耐静，作巧反拙",
+     "dich": "Lòng nhiều tính toán, làm việc gấp gáp không chịu yên, làm khéo hóa vụng.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-010",
+   "dieu_kien": {
+    "sao": [
+     "Cự Môn"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Cự Môn thủ Mệnh: sách tả người làm việc hay tiến lui, đa nghi, học nhiều mà ít tinh, ít hòa hợp với người, nhiều thị phi, bôn ba vất vả. Cự Môn ở Tý, Ngọ thủ thân mệnh là cách \"Thạch trung ẩn ngọc\", được thêm Khoa, Quyền, Lộc thì sách luận suốt đời phúc dày.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "多疑且多学少精，与人寡合，多是多非，奔波劳碌",
+     "dich": "Đa nghi, học nhiều ít tinh, ít hợp với người, nhiều thị phi, bôn ba vất vả.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-011",
+   "dieu_kien": {
+    "sao": [
+     "Thiên Tướng"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thiên Tướng thủ Mệnh: sách tả người tướng mạo đôn hậu, chững chạc, trong sạch, thích ăn uống, cơm áo đầy đủ. Gặp Tử Vi, Thiên Phủ, Tả Hữu, Văn Xương, Văn Khúc, Thái Dương, Thái Âm hội họp thì tài quan đều đẹp; đi cùng Vũ Khúc, Phá Quân, Kình Dương, Đà La thì hợp nghề khéo tay.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "相貌敦厚持重，清白好酒食，衣禄丰足",
+     "dich": "Tướng mạo đôn hậu chững chạc, trong sạch, thích ăn uống, cơm áo đầy đủ.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-012",
+   "dieu_kien": {
+    "sao": [
+     "Thiên Lương"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thiên Lương thủ Mệnh: sách tả người đôn hậu, thanh tú, thông minh, ngay thẳng, lòng không thiên vị, thích giúp người, có thọ. Đi cùng Thiên Cơ thì giỏi bàn mưu lược; phải miếu địa mới phú quý, hãm địa gặp Hỏa Tinh, Kình Dương thì sách luận phá cách.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "聪明耿直，心无私曲好济施，有寿",
+     "dich": "Thông minh ngay thẳng, lòng không tư vị, thích giúp người, có thọ.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-013",
+   "dieu_kien": {
+    "sao": [
+     "Thất Sát"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Thất Sát thủ Mệnh: sách tả người tính nóng vội, vui giận thất thường, làm việc hay cân nhắc tiến lui. Miếu vượng thì có mưu lược; gặp Tử Vi thì nắm quyền, hợp nghề võ; gặp Tả Hữu, Văn Xương, Văn Khúc, Khôi Việt hội họp thì sách luận địa vị rất cao.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "为人目大性急，喜怒无常，作事进退沈吟",
+     "dich": "Làm người mắt to tính gấp, vui giận thất thường, làm việc tiến lui đắn đo.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  },
+  {
+   "id": "D1-014",
+   "dieu_kien": {
+    "sao": [
+     "Phá Quân"
+    ],
+    "cung": [
+     "Mệnh"
+    ]
+   },
+   "van_mau": "Phá Quân thủ Mệnh: sách tả người tính cứng, ít hòa hợp, thích tranh hơn thua; rời xa tổ nghiệp mới phát phúc. Gặp Tử Vi thì có uy quyền; Thiên Lương, Thiên Phủ chế ngự được cái xấu của Phá Quân.",
+   "trich": [
+    {
+     "nhom": "A",
+     "nguyen_van": "性刚寡合，好争强。弃祖发福",
+     "dich": "Tính cứng ít hợp, thích tranh hơn; bỏ tổ nghiệp mà phát phúc.",
+     "nguon": "紫微斗數全書, quyển 2, mục \"一 命宫\"",
+     "url": "https://zh.wikisource.org/zh-hant/紫微斗數全書/卷二"
+    }
+   ],
+   "chu_de": [],
+   "uu_tien": 10,
+   "duyet": true
+  }
+ ]
+}

@@ -11,7 +11,7 @@
   var HOA_ORDER = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
   var MAU_HOURS = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
 
-  var charts = null, notes = null, custom = null;
+  var charts = null, notes = null, custom = null, kho = null;
   var st = { mode: 'mau', gio: 1, hoa: 'A', cung: 0, inp: null, view: 'gon', nx: 0 };
   var engCache = { key: '', ch: null };
   var form = { lich: 'duong', gt: 'nam' };
@@ -26,6 +26,7 @@
     var p = new URLSearchParams(location.hash.slice(1));
     st.hoa = p.get('hoa') === 'B' ? 'B' : 'A';
     st.view = p.get('xem') === 'day' ? 'day' : 'gon';
+    st.nhap = p.get('nhap') === '1';
     var nx = parseInt(p.get('nx'), 10); st.nx = (nx >= 1900 && nx <= 2200) ? nx : 0;
     var c = parseInt(p.get('cung'), 10); st.cung = (c >= 1 && c <= 12) ? c : 0;
     var ns = p.get('ns'), m = ns && ns.match(/^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2})$/);
@@ -43,7 +44,7 @@
       var i = st.inp;
       h = 'ns=' + i.y + '-' + pad(i.m) + '-' + pad(i.d) + 'T' + pad(i.h) + ':' + pad(i.mi) + '&lich=' + (i.am ? 'am' : 'duong') + (i.am && i.leap ? '&nhuan=1' : '') + '&gt=' + (i.nam ? 'nam' : 'nu');
     } else h = 'gio=' + st.gio;
-    h += '&hoa=' + st.hoa + (st.cung ? '&cung=' + st.cung : '') + (st.view === 'day' ? '&xem=day' : '') + (st.nx ? '&nx=' + st.nx : '');
+    h += '&hoa=' + st.hoa + (st.cung ? '&cung=' + st.cung : '') + (st.view === 'day' ? '&xem=day' : '') + (st.nx ? '&nx=' + st.nx : '') + (st.nhap ? '&nhap=1' : '');
     if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
   }
 
@@ -159,6 +160,13 @@
         return '<span class="st ' + g[1][0] + '">' + esc(s.name) + (s.brightness ? ' <span class="b ' + esc(s.brightness) + '">' + esc(BR[s.brightness] || s.brightness) + '</span>' : '') + '</span>';
       }).join('') + '</div></div>';
     });
+    // Sao thuận / sao bất lợi: phân loại theo bảng loại sao của lasotuvi (loại < 10 là sao tốt)
+    var XAU = window.AnSao.SAO_XAU, thuan = [], batLoi = [];
+    h.stars.forEach(function (s) { if (s.type === 'main' || s.type === 'hoa' || s.type === 'trang') return; (XAU[s.name] ? batLoi : thuan).push(s.name); });
+    hoa.forEach(function (n) { (XAU[n] ? batLoi : thuan).push(n); });
+    html += '<div class="grp tb"><p><b class="ok">Sao thuận:</b> ' + (thuan.length ? esc(thuan.join(', ')) : '—') + '</p>' +
+      '<p><b class="ko">Sao bất lợi:</b> ' + (batLoi.length ? esc(batLoi.join(', ')) : '—') + '</p>' +
+      '<p class="src">Phân loại theo bảng loại sao của lasotuvi.</p></div>';
     html += '<div class="lg"><h3>Luận giải</h3>';
     var key = notesKey(ch);
     if (key && !notes) html += '<p class="empty">Đang tải luận giải…</p>';
@@ -233,7 +241,35 @@
       '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH: tiểu hạn · Th.: tháng hạn năm xem</span>';
   }
 
-  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); $('legend').hidden = true; } renderDetail(); }
+
+  /* ---------- luận giải chi tiết (kho văn mẫu) ---------- */
+  function renderLuanGiai() {
+    var box = $('lgBody');
+    if (!kho) { box.innerHTML = '<p class="empty">Đang tải…</p>'; return; }
+    var r = window.LuanGiai.ghep(engChart(), kho, st.nhap), html = '';
+    if (st.nhap) html += '<p class="lg-draft">Đang xem cả bản nháp chưa duyệt.</p>';
+    var doan = function (m) {
+      var t = '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p><span class="tag-vm">Văn mẫu</span> ' + esc(m.van_mau) + (m.duyet ? '' : ' <span class="tag-draft">nháp</span>') + '</p>';
+      (m.trich || []).forEach(function (q) {
+        t += '<p class="lg-q"><span class="tag-tr">Trích</span> ' + esc(q.nguyen_van) + (q.dich ? '<br><i>Dịch: ' + esc(q.dich) + '</i>' : '') +
+          '<br><small>Nguồn: ' + (q.url ? '<a href="' + esc(q.url) + '" rel="noopener" target="_blank">' + esc(q.nguon) + '</a>' : esc(q.nguon)) + (q.nhom === 'A' && q.dich ? ' · bản dịch do AI thực hiện' : '') + '</small></p>';
+      });
+      return t + '</div>';
+    };
+    html += '<h3 class="lg-part">Phần 1 · Luận 12 cung</h3>';
+    r.phan1.forEach(function (p, i) {
+      html += '<details class="lg-cung"' + (i === 0 ? ' open' : '') + '><summary>' + (i + 1) + '. Cung ' + esc(p.cung) + ' <small>(' + esc(p.chi) + ')</small></summary>' +
+        (p.muc.length ? p.muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</details>';
+    });
+    html += '<h3 class="lg-part">Phần 2 · Theo chủ đề</h3>';
+    r.phan2.forEach(function (p, i) {
+      html += '<details class="lg-cung"><summary>' + (i + 1) + '. ' + esc(p.chu_de) + '</summary>' +
+        (p.muc.length ? p.muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</details>';
+    });
+    box.innerHTML = html;
+  }
+
+  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); $('legend').hidden = true; } renderDetail(); renderLuanGiai(); }
 
   /* ---------- form ---------- */
   function initForm() {
@@ -284,7 +320,10 @@
   $('namXem').addEventListener('change', function () { st.nx = +this.value; render(); });
   $('ten').addEventListener('input', function () { if (st.view === 'day') renderFull(); });
   var viewTruocIn = null;
-  function truocIn() { if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
+  $('inLg').addEventListener('change', function () { document.body.classList.toggle('in-lg', this.checked); });
+  function moLuanGiai() { if ($('inLg').checked) document.querySelectorAll('.lg-cung').forEach(function (d) { d.open = true; }); }
+  window.addEventListener('beforeprint', moLuanGiai);
+  function truocIn() { moLuanGiai(); if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
   function sauIn() { if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); } }
   window.addEventListener('beforeprint', truocIn);
   window.addEventListener('afterprint', sauIn);
@@ -299,7 +338,8 @@
     if (!st.cung) st.cung = chart().menh;
     render();
     return load('data/luan-giai-19012001.json');
-  }).then(function (n) { notes = n.notes; renderDetail(); })
+  }).then(function (n) { notes = n.notes; renderDetail(); return load('data/luan-giai/van-mau.json'); })
+    .then(function (k) { kho = k; renderLuanGiai(); })
     .catch(function (err) { $('board').innerHTML = '<p class="err">Không tải được dữ liệu: ' + esc(err.message) + '</p>'; });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

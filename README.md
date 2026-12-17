@@ -26,6 +26,11 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 4. Đường link tự ghi giờ, cung và cách Tứ Hóa đang xem — gửi link là người nhận mở đúng lá số đó.
 5. Trên điện thoại có thể chọn **Thêm vào màn hình chính** để mở như ứng dụng, dùng được cả khi không có mạng.
 
+## Luận giải chi tiết
+
+- Ghép tự động từ kho `data/luan-giai/van-mau.json`: **[Văn mẫu]** diễn đạt lại ý sách, **[Trích]** nguyên văn kèm nguồn (chữ Hán: 紫微斗數全書, bản dịch do AI).
+- Chỉ mục đã duyệt mới hiện; thêm `&nhap=1` vào link để xem cả bản nháp.
+
 ## Ký hiệu
 
 - **M / V / Đ / B / H**: Miếu / Vượng / Đắc / Bình / Hãm.

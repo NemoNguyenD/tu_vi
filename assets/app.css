@@ -139,12 +139,31 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sw.k{background:#7d7d7d}.sw.m{background:#1d8a3a}.sw.t{background:#1b1b1b}.sw.h{background:#d0281e}.sw.o{background:#d58a00}
 @media (min-width:1000px){.board.full{grid-template-rows:repeat(4,minmax(210px,auto))}}
 
+.grp.tb p{margin:3px 0;font-size:13.5px}.grp.tb .ok{color:var(--good)}.grp.tb .ko{color:var(--bad)}
+.lgct{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
+.lgct h2{margin:0 0 4px;font-size:17px;color:var(--acc)}
+.lg-note{color:var(--mute);font-size:12px;margin:0 0 6px}
+.lgct .chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px}
+.lg-part{font-size:15px;color:var(--acc);margin:12px 0 4px}
+.lg-cung{border-top:1px solid var(--line);padding:4px 0}
+.lg-cung summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;gap:6px}
+.lg-item{margin:6px 0 10px}.lg-item p{margin:4px 0;font-size:14.5px;line-height:1.65}
+.lg-item.draft{border-left:3px dashed var(--acc2);padding-left:8px}
+.lg-q{background:var(--tp);border-left:3px solid var(--acc2);padding:4px 8px;font-size:13.5px!important}
+.tag-vm,.tag-tr,.tag-draft{display:inline-block;font-size:10.5px;font-weight:700;border-radius:3px;padding:0 5px;color:#fff;vertical-align:1px}
+.tag-vm{background:var(--blue)}.tag-tr{background:var(--acc2)}.tag-draft{background:#888}
+.lg-draft{color:var(--acc2);font-weight:600}
+
 /* ---------- in A4 ---------- */
 @media print{
   @page{size:A4 portrait;margin:7mm}
   :root{--bg:#fff;--card:#fff;--ink:#000;--mute:#444;--line:#999;--tp:#fff;--sel:#fff;--acc:#7a1f1f}
   body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .top,.form-box,.hours,.opts,.detail,.foot,noscript{display:none!important}
+  .top,.form-box,.hours,.opts,.detail,.foot,noscript,.lgct{display:none!important}
+  body.in-lg .lgct{display:block!important;break-before:page;border:0;padding:0}
+  body.in-lg .lgct .chk{display:none}
+  body.in-lg .lg-cung{break-inside:auto}
+  .lg-item p{font-size:10pt}
   .layout,.layout.full{display:block}
   .board-wrap{overflow:visible!important}
   .board.full{min-width:0;width:100%;height:268mm;grid-template-rows:repeat(4,1fr);border-width:1.5px;--t:#000}
