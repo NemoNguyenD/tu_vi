@@ -1,0 +1,30 @@
+name: Bot Telegram - trả lời lệnh
+on:
+  schedule:
+    - cron: '*/5 * * * *'   # 5 phút/lần (GitHub có thể chạy trễ)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tuvi-bot          # chung với workflow bản tin, tránh ghi đè lẫn nhau
+  cancel-in-progress: false
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Đọc tin và trả lời
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          WEB_URL: https://nemonguyend.github.io/tu_vi/
+        run: node bot/bot.js poll
+      - name: Lưu danh sách đăng ký
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bot/dang-ky.json bot/trang-thai.json
+          git diff --cached --quiet || (git commit -m "bot: cập nhật đăng ký/offset" && git pull --rebase --quiet && git push)
