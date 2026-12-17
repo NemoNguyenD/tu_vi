@@ -4,10 +4,12 @@
    node bot/bot.js bantin   : gửi bản tin tuần (Chủ nhật) / tháng (hôm trước mùng 1 âm) vào group
    node bot/bot.js bantin tuan|thang : gửi ngay (để thử)
    Biến môi trường: TELEGRAM_BOT_TOKEN (bắt buộc), WEB_URL, BOT_DATA_DIR, BOT_NOW (ISO, để test).
-   Bản tin chỉ gồm dữ liệu tính ra từ lá số; không có lời bình do máy viết. */
+   Lời giải: chỉ ghép văn mẫu + câu trích sách đã duyệt (data/luan-giai/van-mau.json) của cung hạn đi qua; không có lời bình do máy viết. */
 'use strict';
 const fs = require('fs'), path = require('path');
-const AL = require('../assets/am-lich.js'), AS = require('../assets/an-sao.js'), SL = require('../assets/sao-luu.js');
+const AL = require('../assets/am-lich.js'), AS = require('../assets/an-sao.js'), SL = require('../assets/sao-luu.js'), LG = require('../assets/luan-giai.js');
+const KHO = readJsonSafe(path.join(__dirname, '..', 'data', 'luan-giai', 'van-mau.json'));
+function readJsonSafe(f) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return { muc: [] }; } }
 
 const TOKEN = process.env.TELEGRAM_BOT_TOKEN || '';
 const WEB_URL = process.env.WEB_URL || 'https://nemonguyend.github.io/tu_vi/';
@@ -61,7 +63,23 @@ function link(r) {
 function cungTxt(c) { return c ? `${c.palace} (${c.chi})` : '—'; }
 
 /* Khối nội dung cho 1 người trong khoảng [jdA, jdB] */
-function khoiNguoi(r, jdA, jdB) {
+/* Luận giải lá số gốc của 1 cung (mục đã duyệt); chiTiet = kèm 1 câu trích sách tiếng Việt mỗi mục */
+function loiGiaiCung(lg, nhan, c, chiTiet) {
+  const p = lg.phan1.find(x => x.cung === c.palace);
+  const out = [`📖 ${nhan} ở ${cungTxt(c)} – luận lá số gốc:`];
+  if (!p || !p.muc.length) { out.push('• Sách chưa có mục cho cung này.'); return out; }
+  p.muc.forEach(m => {
+    out.push('• ' + (m.muon ? '[' + m.muon + '] ' : '') + m.van_mau + (m.van_can ? ' ' + m.van_can : ''));
+    if (!chiTiet) return;
+    const q = (m.trich || []).find(t => t.nhom === 'B' && t.duyet !== false) || (m.trich || []).find(t => t.dich);
+    if (!q) return;
+    const tr = (q.nguon.match(/tr\.\d+/) || [''])[0];
+    out.push(`  “${q.nhom === 'B' ? q.nguyen_van : q.dich}” — ${q.nguon.split(',')[0]}${tr ? ', ' + tr : ''}${q.nhom === 'B' ? '' : ' (bản dịch AI)'}`);
+  });
+  return out;
+}
+
+function khoiNguoi(r, jdA, jdB, chiTiet) {
   const chart = AS.lapLaSo(inpOf(r));
   const first = SL.hanNgay(chart, ...Object.values(jd2(jdA)).slice(0, 3), r.h);
   const lines = [`👤 ${moTa(r)}`];
@@ -76,16 +94,18 @@ function khoiNguoi(r, jdA, jdB) {
   }
   if (nh.length === 1) lines.push(`Nguyệt hạn: ${cungTxt(nh[0].h.nguyet_han)}`);
   else nh.forEach(x => lines.push(`Nguyệt hạn từ ${pad(x.from.d)}/${pad(x.from.m)}: ${cungTxt(x.h.nguyet_han)}${x.h.nam_xem !== first.nam_xem ? ' (năm ' + x.h.nam_xem + ')' : ''}`));
-  // sao lưu theo năm (đổi khi qua Tết)
+  // năm xem (đổi khi qua Tết) — dùng cho tiểu hạn; không in sao lưu (người dùng chọn bỏ)
   const years = [];
   nh.forEach(x => { if (!years.find(y => y.nam === x.h.nam_xem)) years.push({ nam: x.h.nam_xem, h: x.h }); });
-  years.forEach(y => {
-    const by = {};
-    y.h.sao_luu.forEach(s => { const k = cungTxt(s.cung); (by[k] = by[k] || []).push(s.name); });
-    lines.push(`Sao lưu năm ${y.nam}:`);
-    Object.keys(by).forEach(k => lines.push(`  • ${k}: ${by[k].join(', ')}`));
+  const lg = LG.ghep(chart, KHO, false), daIn = {};
+  nh.forEach(x => {
+    const c = x.h.nguyet_han; if (daIn[c.palace]) return; daIn[c.palace] = 1;
+    lines.push(...loiGiaiCung(lg, 'Nguyệt hạn', c, chiTiet));
   });
-  lines.push('Lời giải: Chưa có dữ liệu sách.');
+  if (chiTiet) years.forEach(y => {
+    const c = y.h.tieu_han; if (daIn['t' + c.palace]) return; daIn['t' + c.palace] = 1;
+    lines.push(...loiGiaiCung(lg, 'Tiểu hạn' + (years.length > 1 ? ' năm ' + y.nam : ''), c, chiTiet));
+  });
   return lines.join('\n');
 }
 
@@ -110,10 +130,10 @@ function tieuDeThang(a, b) {
   if (l.leap) s += `\n(Tháng nhuận: 15 ngày đầu tính hạn như tháng ${l.m}, từ ngày 16 như tháng ${l.m % 12 + 1})`;
   return s;
 }
-function banTin(ds, kieu, a, b) {
+function banTin(ds, kieu, a, b, chiTiet) {
   const head = kieu === 'tuan' ? tieuDeTuan(a, b) : tieuDeThang(a, b);
-  const body = ds.map(r => { try { return khoiNguoi(r, a, b); } catch (e) { return `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; } });
-  return [head, ...body].join('\n\n') + '\n\nChỉ là dữ liệu an sao, không phải lời đoán.';
+  const body = ds.map(r => { try { return khoiNguoi(r, a, b, chiTiet); } catch (e) { return `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; } });
+  return [head, ...body].join('\n\n') + '\n\nLời giải là luận lá số gốc cho cung hạn đi qua (văn mẫu + sách), không phải lời đoán riêng cho tuần/tháng.';
 }
 
 /* ---------- lệnh ---------- */
@@ -167,8 +187,8 @@ async function handle(msg, ds) {
   } else if (cmd === 'tuannay' || cmd === 'thangnay' || cmd === 'laso') {
     if (!mine) reply = 'Bạn chưa đăng ký. Dùng: /dangky 19/01/2001 00:30 nam';
     else if (cmd === 'laso') reply = link(mine);
-    else if (cmd === 'tuannay') { const [a, b] = tuanNay(now); reply = banTin([mine], 'tuan', a, b); }
-    else { const [a, b] = thangAmChua(now.jd); reply = banTin([mine], 'thang', a, b); }
+    else if (cmd === 'tuannay') { const [a, b] = tuanNay(now); reply = banTin([mine], 'tuan', a, b, true); }
+    else { const [a, b] = thangAmChua(now.jd); reply = banTin([mine], 'thang', a, b, true); }
   } else if (cmd === 'help' || cmd === 'start') reply = HELP;
   else return false;
   await send(chat, reply, msg.message_id);

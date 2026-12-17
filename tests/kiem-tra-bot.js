@@ -33,7 +33,7 @@ const G = -1001, msg = (id, uid, text) => ({ update_id: id, message: { message_i
   t(/Đã đăng ký/.test(sent[0].text) && /công khai/.test(sent[0].text), 'xác nhận đăng ký + cảnh báo công khai');
   t(/Sai cú pháp/.test(sent[2].text), 'báo sai cú pháp');
   t(/BẢN TIN TUẦN 14\/12\/2026 – 20\/12\/2026/.test(sent[3].text), 'tuần này đúng thứ Hai–Chủ nhật');
-  t(/Chưa có dữ liệu sách/.test(sent[3].text) && !/Lưu nhật|lưu nhật/.test(sent[3].text), 'không có lưu nhật, có ghi chưa có dữ liệu sách');
+  t(/📖 Nguyệt hạn/.test(sent[3].text) && !/Lưu nhật|lưu nhật/.test(sent[3].text), 'không có lưu nhật, có lời giải');
   t(/BẢN TIN THÁNG 11 ÂM LỊCH \(năm Bính Ngọ\)/.test(sent[4].text) && /dương lịch/.test(sent[4].text), 'tháng âm + khoảng dương lịch');
   t(sent[5].text.startsWith('https://nemonguyend.github.io/tu_vi/#ns=2001-01-19T00:30'), 'link lá số');
   t(/chưa đăng ký/.test(sent[7].text), 'người chưa đăng ký');
@@ -55,8 +55,20 @@ const G = -1001, msg = (id, uid, text) => ({ update_id: id, message: { message_i
   const a = AL.lunar2solar(1, 6, 2025, 1), b = AL.lunar2solar(29, 6, 2025, 1);
   const txt = bot.banTin(JSON.parse(fs.readFileSync(path.join(dir, 'dang-ky.json'))).slice(0, 1), 'thang', AL.jdFromDate(a.d, a.m, a.y), AL.jdFromDate(b.d, b.m, b.y));
   t(/THÁNG 6 NHUẬN/.test(txt) && /15 ngày đầu/.test(txt) && /Nguyệt hạn từ/.test(txt), 'tháng nhuận chia đôi');
+  // 5b. lời giải trong chat
+  t(/📖 Nguyệt hạn ở .* – luận lá số gốc:\n• /.test(txt) && !/Chưa có dữ liệu sách/.test(txt) && !/📖 Tiểu hạn/.test(txt) && !/“/.test(txt), 'bản tin group: lời giải cung nguyệt hạn, không trích sách');
+  const ds1 = JSON.parse(fs.readFileSync(path.join(dir, 'dang-ky.json'))).slice(0, 1);
+  const ct = bot.banTin(ds1, 'tuan', ...bot.tuanNay(bot.nowVN()), true);
+  t(/📖 Nguyệt hạn/.test(ct) && /📖 Tiểu hạn/.test(ct) && /“.+” — .+tr\.\d+/.test(ct), '/tuannay: nguyệt hạn + tiểu hạn + câu trích');
+  sent = []; updates.push(msg(20, 11, '/tuannay')); await bot.poll();
+  t(sent.length >= 1 && sent.every(s => s.text.length <= 4096) && /📖 Tiểu hạn/.test(sent.map(s => s.text).join('')), 'lệnh /tuannay trả lời có lời giải, mỗi tin ≤4096');
+  // nhiều người trong group: tách tin, không lỗi
+  const nhieu = Array.from({ length: 12 }, (_, i) => Object.assign({}, ds1[0], { user_id: 100 + i, d: 1 + i * 2, m: 1 + i % 12, h: i * 2 }));
+  const dai = bot.banTin(nhieu, 'thang', AL.jdFromDate(a.d, a.m, a.y), AL.jdFromDate(b.d, b.m, b.y));
+  t((dai.match(/📖 Nguyệt hạn/g) || []).length >= 12, 'bản tin 12 người đủ lời giải');
+  t(!/Sao lưu|L\.Thái Tuế/.test(txt + ct), 'không in sao lưu');
   // 6. hủy
-  sent = []; process.env.BOT_NOW = '2026-12-17T03:00:00Z'; updates.push(msg(11, 11, '/huy')); await bot.poll();
+  sent = []; process.env.BOT_NOW = '2026-12-17T03:00:00Z'; updates.push(msg(21, 11, '/huy')); await bot.poll();
   t(JSON.parse(fs.readFileSync(path.join(dir, 'dang-ky.json'))).length === 1 && /Đã hủy/.test(sent[0].text), 'hủy đăng ký');
   console.log(`KẾT QUẢ BOT: ${pass} đạt, ${fail} lỗi`);
   console.log('--- Mẫu bản tin tuần ---\n' + bot.banTin(JSON.parse(fs.readFileSync(path.join(dir, 'dang-ky.json'))), 'tuan', ...bot.tuanTiep(bot.nowVN())));
