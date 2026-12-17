@@ -37,5 +37,21 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   log(H.reduce((a, x) => a + x.main.length, 0) === 14 && H.reduce((a, x) => a + x.stars.length, 0) === 109 &&
     H.filter(x => x.palace === 'Mệnh').length === 1 && H.filter(x => x.is_than).length === 1, `bất biến ${y}-${m} ${h}h`);
 }
+
+// 5. Thiên bàn + bàn đầy đủ: đối chiếu ảnh lá số tuvi.vn (nữ 24/07/2001 16:12, năm xem 2027) — các mục không phụ thuộc trường phái
+{
+  const c = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false }), tb = c.thien_ban;
+  log(tb.nam === 'Tân Tỵ' && tb.thang === 'Ất Mùi' && tb.ngay === 'Mậu Tý' && tb.gio === 'Canh Thân', 'can chi năm/tháng/ngày/giờ');
+  log(tb.am_duong === 'Âm Nữ' && tb.ban_menh === 'Bạch Lạp Kim' && c.cuc_name === 'Mộc tam cục' && tb.sinh_khac === 'Mệnh Kim khắc Cục Mộc', 'âm dương, bản mệnh, cục, sinh khắc');
+  const canCung = { 'Tỵ': 'Quý -Hỏa', 'Ngọ': 'Giáp +Hỏa', 'Mùi': 'Ất -Thổ', 'Thân': 'Bính +Kim', 'Dậu': 'Đinh -Kim', 'Tuất': 'Mậu +Thổ', 'Hợi': 'Kỷ -Thủy', 'Tý': 'Canh +Thủy', 'Sửu': 'Tân -Thổ', 'Dần': 'Canh +Mộc', 'Mão': 'Tân -Mộc', 'Thìn': 'Nhâm +Thổ' };
+  Object.keys(canCung).forEach(k => log(c.houses[k].can + ' ' + c.houses[k].hanh === canCung[k], 'can/hành cung ' + k));
+  const n = SL.hanNam(c, 2027);
+  log(n.nam_xem === 'Đinh Mùi' && n.tuoi_mu === 27 && AS.CHI[n.thang_gieng] === 'Thân', 'năm xem, tuổi, tháng Giêng tại Thân');
+  const luu = { 'L.Thái Tuế': 'Mùi', 'L.Tang Môn': 'Dậu', 'L.Bạch Hổ': 'Mão', 'L.Lộc Tồn': 'Ngọ', 'L.Kình Dương': 'Mùi', 'L.Thiên Mã': 'Tỵ', 'L.Thiên Khốc': 'Hợi', 'L.Thiên Hư': 'Sửu' };
+  n.sao_luu.forEach(x => { const k = x.name.replace(/ \(.*\)$/, ''); if (luu[k]) log(AS.CHI[x.pos] === luu[k], 'sao lưu ' + k); });
+  const hoa = { 'L.Hóa Lộc': 'Tý', 'L.Hóa Quyền': 'Tý', 'L.Hóa Khoa': 'Thìn', 'L.Hóa Kỵ': 'Dần' };
+  n.sao_luu.forEach(x => { const k = x.name.replace(/ \(.*\)$/, ''); if (hoa[k]) log(AS.CHI[x.pos] === hoa[k], 'lưu Tứ Hóa ' + k); });
+  console.log('5. Thiên bàn/bàn đầy đủ so ảnh tuvi.vn: xong');
+}
 console.log(`KẾT QUẢ: ${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

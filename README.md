@@ -17,6 +17,9 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 
 ## Cách dùng
 
+- **Bàn đầy đủ**: bấm "Bàn đầy đủ" để xem toàn bộ sao (màu theo ngũ hành), can chi từng cung, tháng hạn theo năm xem, sao lưu năm; trên điện thoại cuộn ngang/phóng to.
+- **In / Lưu PDF**: in 1 trang A4 dọc (không gồm luận giải); ô Họ tên chỉ dùng để in, không lưu.
+
 1. Mở **Lập lá số theo ngày giờ sinh**, nhập ngày, giờ, giới tính rồi bấm **Lập lá số**; hoặc **Xem 13 lá số mẫu** và chọn giờ sinh ở thanh giờ.
 2. Chạm vào một cung để xem đầy đủ sao và luận giải; các ô tô nhạt là tam phương tứ chính.
 3. Nút **Cung trước / Cung sau** để chuyển nhanh giữa các cung.

@@ -52,27 +52,34 @@
 <nav class="hours" id="hours" aria-label="Chọn giờ sinh"></nav>
 
 <div class="opts" id="opts">
-  <span>Tứ Hóa năm Canh:</span>
-  <div class="seg" role="radiogroup" aria-label="Hệ Tứ Hóa">
-    <button type="button" data-hoa="A" role="radio">Cách A</button>
-    <button type="button" data-hoa="B" role="radio">Cách B</button>
+  <div class="seg" role="radiogroup" aria-label="Kiểu bàn">
+    <button type="button" data-view="gon" role="radio">Bàn gọn</button>
+    <button type="button" data-view="day" role="radio">Bàn đầy đủ</button>
   </div>
+  <label class="nx">Năm xem <select id="namXem"></select></label>
+  <span id="hoaBox">Tứ Hóa năm Canh:
+    <span class="seg" role="radiogroup" aria-label="Hệ Tứ Hóa">
+      <button type="button" data-hoa="A" role="radio">Cách A</button>
+      <button type="button" data-hoa="B" role="radio">Cách B</button>
+    </span>
+  </span>
+  <input id="ten" class="ten" type="text" maxlength="40" placeholder="Họ tên (để in, không lưu)" autocomplete="off">
+  <button type="button" class="btn ghost" id="btnIn">In / Lưu PDF</button>
 </div>
 
 <main class="layout">
-  <section class="board" id="board" aria-label="Lá số 12 cung"></section>
+  <div class="board-wrap" id="boardWrap"><section class="board" id="board" aria-label="Lá số 12 cung"></section><div class="legend" id="legend" hidden></div></div>
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </main>
 
 <footer class="foot">
-  <p>Lá số mẫu và luận giải: trích nguyên văn từ repo <a href="https://github.com/ngngoc5201-boop/tuvi-12-gio" rel="noopener">tuvi-12-gio</a>. Không thêm suy diễn.</p>
-  <p>An sao theo quy tắc mã nguồn mở <a href="https://github.com/doanguyen/lasotuvi" rel="noopener">lasotuvi</a> (MIT); âm lịch theo thuật toán Hồ Ngọc Đức.</p>
   <p>Chỉ phục vụ nghiên cứu Tử Vi truyền thống; không dùng để xác minh giờ sinh hay dự báo chắc chắn.</p>
 </footer>
 
 <noscript><p class="err">Cần bật JavaScript để xem lá số.</p></noscript>
 <script src="assets/am-lich.js" defer></script>
 <script src="assets/an-sao.js" defer></script>
+<script src="assets/sao-luu.js" defer></script>
 <script src="assets/app.js" defer></script>
 </body>
 </html>

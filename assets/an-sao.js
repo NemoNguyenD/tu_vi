@@ -72,6 +72,35 @@
   ];
   var CUC = { K: [4, 'Kim tứ cục'], M: [3, 'Mộc tam cục'], T: [2, 'Thủy nhị cục'], H: [6, 'Hỏa lục cục'], O: [5, 'Thổ ngũ cục'] };
 
+
+  // Ngũ hành của sao theo lasotuvi Sao.py (K Kim, M Mộc, T Thủy, H Hỏa, O Thổ)
+  var NH_ID = {"1":"O","2":"H","3":"T","4":"K","5":"H","6":"M","7":"O","8":"T","9":"T","10":"T","11":"T","12":"M","13":"K","14":"T","15":"H","16":"H","17":"M","18":"T","19":"H","20":"K","21":"H","22":"T","23":"K","24":"O","25":"H","26":"K","27":"O","109":"T","28":"H","29":"T","30":"H","31":"M","32":"K","33":"H","34":"H","35":"O","36":"H","37":"H","38":"H","39":"T","40":"T","41":"K","42":"K","43":"K","44":"T","45":"H","46":"H","47":"O","48":"O","49":"O","50":"M","51":"K","52":"K","53":"H","54":"H","55":"H","56":"H","57":"K","58":"T","59":"H","60":"H","61":"O","62":"O","63":"T","64":"O","65":"M","66":"T","67":"M","68":"O","69":"T","70":"T","71":"H","72":"H","73":"H","74":"T","75":"T","76":"O","77":"M","78":"M","79":"T","80":"T","81":"H","82":"O","83":"M","84":"K","85":"O","86":"O","87":"O","88":"O","89":"T","90":"O","91":"O","92":"T","93":"T","94":"M","95":"T","96":"O","97":"O","98":"H","99":"H","100":"H","101":"H","102":"T","103":"O","104":"H","105":"K","106":"H","107":"H","108":"T"};
+  // Loại sao theo lasotuvi Sao.py: < 10 sao tốt, >= 10 sao xấu
+  var LOAI_ID = {"1":1,"2":1,"3":1,"4":1,"5":1,"6":1,"7":1,"8":1,"9":1,"10":1,"11":1,"12":1,"13":1,"14":1,"15":15,"16":5,"17":12,"18":5,"19":12,"20":12,"21":12,"22":5,"23":12,"24":5,"25":12,"26":16,"27":3,"109":5,"28":2,"29":5,"30":12,"31":4,"32":3,"33":2,"34":5,"35":12,"36":12,"37":13,"38":12,"39":5,"40":14,"41":4,"42":7,"43":5,"44":12,"45":12,"46":12,"47":2,"48":12,"49":14,"50":2,"51":11,"52":11,"53":11,"54":11,"55":11,"56":11,"57":6,"58":6,"59":6,"60":6,"61":2,"62":2,"63":3,"64":3,"65":7,"66":7,"67":3,"68":3,"69":12,"70":12,"71":5,"72":5,"73":15,"74":13,"75":5,"76":6,"77":4,"78":8,"79":8,"80":5,"81":5,"82":5,"83":5,"84":6,"85":4,"86":2,"87":5,"88":12,"89":12,"90":12,"91":12,"92":5,"93":4,"94":3,"95":13,"96":13,"97":13,"98":3,"99":12,"100":5,"101":5,"102":12,"103":5,"104":11,"105":14,"106":6,"107":5,"108":11};
+  var SAO_XAU = {}; Object.keys(SAO).forEach(function (id) { SAO_XAU[SAO[id][0]] = LOAI_ID[id] >= 10; });
+  var NGU_HANH_SAO = {}; Object.keys(SAO).forEach(function (id) { NGU_HANH_SAO[SAO[id][0]] = NH_ID[id]; });
+  var HANH_CUNG = ['', 'Thủy', 'Thổ', 'Mộc', 'Mộc', 'Thổ', 'Hỏa', 'Hỏa', 'Thổ', 'Kim', 'Kim', 'Thổ', 'Thủy']; // lasotuvi DiaBan
+  var HANH_TEN = { K: 'Kim', M: 'Mộc', T: 'Thủy', H: 'Hỏa', O: 'Thổ' }, HANH_ID = { K: 1, M: 2, T: 3, H: 4, O: 5 };
+  // Bản mệnh nạp âm theo lasotuvi AmDuong.nguHanhNapAm (bảng banMenh)
+  var BAN_MENH = { K1: 'Hải Trung Kim', T1: 'Giáng Hạ Thủy', H1: 'Tích Lịch Hỏa', O1: 'Bích Thượng Thổ', M1: 'Tang Đố Mộc', T2: 'Đại Khê Thủy', H2: 'Lư Trung Hỏa', O2: 'Thành Đầu Thổ', M2: 'Tòng Bá Mộc', K2: 'Kim Bạch Kim', H3: 'Phú Đăng Hỏa', O3: 'Sa Trung Thổ', M3: 'Đại Lâm Mộc', K3: 'Bạch Lạp Kim', T3: 'Trường Lưu Thủy', K4: 'Sa Trung Kim', T4: 'Thiên Hà Thủy', H4: 'Thiên Thượng Hỏa', O4: 'Lộ Bàng Thổ', M4: 'Dương Liễu Mộc', T5: 'Tuyền Trung Thủy', H5: 'Sơn Hạ Hỏa', O5: 'Đại Trạch Thổ', M5: 'Thạch Lựu Mộc', K5: 'Kiếm Phong Kim', H6: 'Sơn Đầu Hỏa', O6: 'Ốc Thượng Thổ', M6: 'Bình Địa Mộc', K6: 'Thoa Xuyến Kim', T6: 'Đại Hải Thủy' };
+  var NAP_AM_FULL = [null,
+    [0, 'K1', 0, 'T1', 0, 'H1', 0, 'O1', 0, 'M1', 0], [0, 0, 'K1', 0, 'T1', 0, 'H1', 0, 'O1', 0, 'M1'],
+    [0, 'T2', 0, 'H2', 0, 'O2', 0, 'M2', 0, 'K2', 0], [0, 0, 'T2', 0, 'H2', 0, 'O2', 0, 'M2', 0, 'K2'],
+    [0, 'H3', 0, 'O3', 0, 'M3', 0, 'K3', 0, 'T3', 0], [0, 0, 'H3', 0, 'O3', 0, 'M3', 0, 'K3', 0, 'T3'],
+    [0, 'K4', 0, 'T4', 0, 'H4', 0, 'O4', 0, 'M4', 0], [0, 0, 'K4', 0, 'T4', 0, 'H4', 0, 'O4', 0, 'M4'],
+    [0, 'T5', 0, 'H5', 0, 'O5', 0, 'M5', 0, 'K5', 0], [0, 0, 'T5', 0, 'H5', 0, 'O5', 0, 'M5', 0, 'K5'],
+    [0, 'H6', 0, 'O6', 0, 'M6', 0, 'K6', 0, 'T6', 0], [0, 0, 'H6', 0, 'O6', 0, 'M6', 0, 'K6', 0, 'T6']];
+  // Sinh khắc Mệnh–Cục theo lasotuvi AmDuong.sinhKhac (1 sinh, -1 khắc; theo chiều hành 1 → hành 2)
+  var SINH = { '1-3': 1, '3-2': 1, '2-4': 1, '4-5': 1, '5-1': 1 }, KHAC = { '1-2': 1, '2-5': 1, '5-3': 1, '3-4': 1, '4-1': 1 };
+  function sinhKhac(menh, cuc) {
+    var a = HANH_ID[menh], b = HANH_ID[cuc], m = HANH_TEN[menh], c = HANH_TEN[cuc];
+    if (a === b) return 'Mệnh ' + m + ' hòa Cục ' + c;
+    if (SINH[a + '-' + b]) return 'Mệnh ' + m + ' sinh Cục ' + c;
+    if (SINH[b + '-' + a]) return 'Cục ' + c + ' sinh Mệnh ' + m;
+    if (KHAC[a + '-' + b]) return 'Mệnh ' + m + ' khắc Cục ' + c;
+    return 'Cục ' + c + ' khắc Mệnh ' + m;
+  }
+
   function dc(c) { var s = +c; for (var i = 1; i < arguments.length; i++) s += +arguments[i]; s = ((s % 12) + 12) % 12; return s === 0 ? 12 : s; }
   function kc(c1, c2, chieu) { return chieu === 1 ? (c1 - c2 + 12) % 12 : (c2 - c1 + 12) % 12; }
 
@@ -224,16 +253,28 @@
       out[CHI[i]] = hs;
     }
     var gioLabel = h === 23 ? 'Tý muộn' : CHI[gio];
+    // Thiên bàn (theo lasotuvi ThienBan/AmDuong; chi tháng = tháng âm + 2, tháng Giêng là Dần)
+    var canThangGieng = (canNam * 2 + 1) % 10;
+    for (i = 1; i <= 12; i++) { var cc = ((((i - 3) % 12) + 12) % 12 + canThangGieng) % 10; out[CHI[i]].can = CAN[cc === 0 ? 10 : cc]; out[CHI[i]].hanh = (i % 2 ? '+' : '-') + HANH_CUNG[i]; }
+    var canThang = (nnnn * 12 + tt + 3) % 10 + 1, chiThang = dc(tt, 2);
+    var canNgay = (jdAn + 9) % 10 + 1, chiNgay = (jdAn + 1) % 12 + 1;
+    var canGio = ((jdAn - 1) * 2 % 10 + gio) % 10; if (canGio === 0) canGio = 10;
+    var napAm = NAP_AM_FULL[chiNam][canNam], adTen = (adNam === 1 ? 'Dương' : 'Âm') + ' ' + (inp.nam ? 'Nam' : 'Nữ');
+    var thuanLy = (cungMenh % 2 ? 1 : -1) === adNam ? 'Âm dương thuận lý' : 'Âm dương nghịch lý';
+    var thienBan = {
+      nam: CAN[canNam] + ' ' + CHI[chiNam], thang: CAN[canThang] + ' ' + CHI[chiThang], ngay: CAN[canNgay] + ' ' + CHI[chiNgay], gio: CAN[canGio] + ' ' + CHI[gio],
+      am_duong: adTen, thuan_ly: thuanLy, ban_menh: BAN_MENH[napAm], sinh_khac: sinhKhac(napAm[0], cucInfo.hanh)
+    };
     return {
       hour: gioLabel, hour_code: gio, range: h === 23 ? '23:00–23:59' : GIO_RANGE[gio],
       lunar: pad(nn) + '/' + pad(tt) + (lun.leap ? ' nhuận' : '') + '/' + nnnn + ' (' + CAN[canNam] + ' ' + CHI[chiNam] + ')',
       gender: inp.nam ? 'Nam' : 'Nữ', solar: pad(sol.d) + '/' + pad(sol.m) + '/' + sol.y + ' ' + pad(h) + ':' + pad(mi),
       menh: cungMenh, than: cungThan, than_palace: houses[cungThan].palace, cuc_no: cucSo, cuc_name: cuc[1], tuvan: p[1],
       can_menh: cucInfo.canMenh, birth_day: nn, tuan: tuan, triet: triet, tuhua: tuhua, tuhua_alternative: tuhuaB,
-      can_nam: canNam, chi_nam: chiNam, lunar_month: tt, lunar_leap: lun.leap, houses: out
+      can_nam: canNam, chi_nam: chiNam, lunar_month: tt, lunar_leap: lun.leap, lunar_year: nnnn, gio_chi: gio, thien_ban: thienBan, houses: out
     };
   }
 
-  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa };
+  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, NGU_HANH_SAO: NGU_HANH_SAO, SAO_XAU: SAO_XAU, HANH_TEN: HANH_TEN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.AnSao = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

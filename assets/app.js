@@ -12,7 +12,8 @@
   var MAU_HOURS = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
 
   var charts = null, notes = null, custom = null;
-  var st = { mode: 'mau', gio: 1, hoa: 'A', cung: 0, inp: null };
+  var st = { mode: 'mau', gio: 1, hoa: 'A', cung: 0, inp: null, view: 'gon', nx: 0 };
+  var engCache = { key: '', ch: null };
   var form = { lich: 'duong', gt: 'nam' };
 
   function $(id) { return document.getElementById(id); }
@@ -24,6 +25,8 @@
   function readHash() {
     var p = new URLSearchParams(location.hash.slice(1));
     st.hoa = p.get('hoa') === 'B' ? 'B' : 'A';
+    st.view = p.get('xem') === 'day' ? 'day' : 'gon';
+    var nx = parseInt(p.get('nx'), 10); st.nx = (nx >= 1900 && nx <= 2200) ? nx : 0;
     var c = parseInt(p.get('cung'), 10); st.cung = (c >= 1 && c <= 12) ? c : 0;
     var ns = p.get('ns'), m = ns && ns.match(/^(\d{4})-(\d{1,2})-(\d{1,2})T(\d{1,2}):(\d{1,2})$/);
     if (m) {
@@ -40,12 +43,23 @@
       var i = st.inp;
       h = 'ns=' + i.y + '-' + pad(i.m) + '-' + pad(i.d) + 'T' + pad(i.h) + ':' + pad(i.mi) + '&lich=' + (i.am ? 'am' : 'duong') + (i.am && i.leap ? '&nhuan=1' : '') + '&gt=' + (i.nam ? 'nam' : 'nu');
     } else h = 'gio=' + st.gio;
-    h += '&hoa=' + st.hoa + (st.cung ? '&cung=' + st.cung : '');
+    h += '&hoa=' + st.hoa + (st.cung ? '&cung=' + st.cung : '') + (st.view === 'day' ? '&xem=day' : '') + (st.nx ? '&nx=' + st.nx : '');
     if (location.hash.slice(1) !== h) history.replaceState(null, '', '#' + h);
   }
 
   /* ---------- dữ liệu ---------- */
   function chart() { return st.mode === 'nhap' ? custom : charts[st.gio - 1]; }
+  /* Lá số tính bằng bộ an sao (đủ thiên bàn, tiểu hạn); với lá số mẫu kết quả trùng 100% dữ liệu mẫu */
+  function engChart() {
+    if (st.mode === 'nhap') return custom;
+    var key = 'mau' + st.gio;
+    if (engCache.key !== key) engCache = { key: key, ch: window.AnSao.lapLaSo({ d: 19, m: 1, y: 2001, h: MAU_HOURS[st.gio - 1], mi: 30, nam: true }) };
+    return engCache.ch;
+  }
+  function namXemHienTai() {
+    var t = new Date(Date.now() + 7 * 3600e3);
+    return window.AmLich.solar2lunar(t.getUTCDate(), t.getUTCMonth() + 1, t.getUTCFullYear(), 7).y;
+  }
   function compute() {
     custom = null; $('ferr').textContent = '';
     try { custom = window.AnSao.lapLaSo(st.inp); }
@@ -78,7 +92,14 @@
       var on = $('hours').querySelector('[aria-pressed=true]');
       if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
-    $('opts').hidden = !hoaDiff(ch);
+    $('hoaBox').hidden = !hoaDiff(ch);
+    document.querySelectorAll('[data-view]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.view === st.view)); });
+    var ec = engChart(), y0 = ec.lunar_year, cur = st.nx || namXemHienTai();
+    if (cur < y0) cur = y0;
+    var opts = ''; for (var y = y0; y <= y0 + 100; y++) opts += '<option value="' + y + '"' + (y === cur ? ' selected' : '') + '>' + y + ' (' + window.AnSao.CAN[(y + 6) % 10 + 1] + ' ' + CHI[(y + 8) % 12 + 1] + ')</option>';
+    $('namXem').innerHTML = opts;
+    document.querySelector('main.layout').classList.toggle('full', st.view === 'day');
+    $('board').classList.toggle('full', st.view === 'day');
     if (!hoaDiff(ch)) st.hoa = 'A';
     document.querySelectorAll('[data-hoa]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.hoa === st.hoa)); });
   }
@@ -152,7 +173,67 @@
     d.innerHTML = html + '</div>';
   }
 
-  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); renderBoard(); renderDetail(); }
+
+  /* ---------- bàn đầy đủ (xem và in) ---------- */
+  var HC = { K: 'hk', M: 'hm', T: 'ht', H: 'hh', O: 'ho' };
+  function hClass(name) { return HC[window.AnSao.NGU_HANH_SAO[name.replace(/^L\./, '').replace(/ \(.*\)$/, '')]] || ''; }
+  function renderFull() {
+    var ch = engChart(), AS = window.AnSao, sel = st.cung;
+    var yx = +$('namXem').value, han = window.SaoLuu.hanNam(ch, yx), hm = hoaMap(ch);
+    var thang = {}; for (var k = 1; k <= 12; k++) thang[mod12(han.thang_gieng + k - 1)] = k;
+    var tp = {}; if (sel) { tp[mod12(sel + 6)] = 1; tp[mod12(sel + 4)] = 1; tp[mod12(sel + 8)] = 1; }
+    var html = '';
+    for (var id = 1; id <= 12; id++) {
+      var h = ch.houses[CHI[id]], p = POS[id];
+      var mains = h.stars.filter(function (s) { return s.type === 'main'; });
+      var trang = h.stars.filter(function (s) { return s.type === 'trang'; })[0];
+      var rest = h.stars.filter(function (s) { return s.type !== 'main' && s.type !== 'trang' && s.type !== 'hoa'; }).map(function (s) { return { name: s.name, b: s.brightness, xau: AS.SAO_XAU[s.name] }; });
+      HOA_ORDER.forEach(function (n) { if (hm[n] === id) rest.push({ name: n, xau: AS.SAO_XAU[n] }); });
+      han.sao_luu.forEach(function (l) { if (l.pos === id) rest.push({ name: l.name.replace(/ \(.*\)$/, ''), luu: true, xau: AS.SAO_XAU[l.name.replace(/^L\./, '').replace(/ \(.*\)$/, '')] }); });
+      var col = function (xau) { return rest.filter(function (s) { return !!s.xau === xau; }).map(function (s) { return '<span class="' + hClass(s.name) + (s.luu ? ' luu' : '') + '">' + esc(s.name) + (s.b ? ' (' + esc(s.b) + ')' : '') + '</span>'; }).join(''); };
+      var cls = 'fc' + (sel === id ? ' sel' : '') + (tp[id] ? ' tp' : '') + (id === han.tieu_han ? ' th' : '');
+      html += '<button type="button" class="' + cls + '" data-c="' + id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + '">' +
+        '<span class="fh"><span class="fcc">' + esc(h.can) + ' ' + CHI[id] + '<br><i>' + esc(h.hanh) + '</i></span>' +
+        '<span class="fp">' + esc(h.palace.toUpperCase()) + (h.is_than ? ' <small>&lt;THÂN&gt;</small>' : '') + '</span>' +
+        '<span class="fd">' + h.daivan + '<br><i>Th.' + thang[id] + '</i></span></span>' +
+        '<span class="fm">' + (mains.length ? mains.map(function (s) { return '<span class="' + hClass(s.name) + '">' + esc(s.name.toUpperCase()) + (s.brightness ? ' (' + esc(s.brightness) + ')' : '') + '</span>'; }).join('') : '<span class="vcd">Vô chính diệu</span>') + '</span>' +
+        '<span class="fs"><span class="ft">' + col(false) + '</span><span class="fx">' + col(true) + '</span></span>' +
+        '<span class="fb"><span>TH.' + esc(h.tieuhan) + '</span><b>' + (trang ? esc(trang.name) : '') + '</b><span></span></span>' +
+        '</button>';
+    }
+    // Tuần, Triệt: nhãn trên đường ranh giữa 2 cung
+    [['Tuần', ch.tuan], ['Triệt', ch.triet]].forEach(function (x) {
+      var a = POS[x[1][0]], b = POS[x[1][1]], top, left;
+      if (a[1] === b[1]) { top = Math.max(a[0], b[0]) - 1; left = a[1] - 0.5; }
+      else { top = a[0] - 0.5; left = Math.max(a[1], b[1]) - 1; }
+      html += '<span class="tt-bar" style="top:' + (top * 25) + '%;left:' + (left * 25) + '%">' + x[0] + '</span>';
+    });
+    // đường tam phương tứ chính từ cung Mệnh
+    var pt = function (id) { var q = POS[id]; return [Math.min(Math.max(2, q[1] - 1), q[1]) * 25, Math.min(Math.max(2, q[0] - 1), q[0]) * 25]; };
+    var m = ch.menh, A = pt(m), B = pt(mod12(m + 4)), C = pt(mod12(m + 8)), D = pt(mod12(m + 6));
+    html += '<svg class="tpl" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="' + [A, B, C].map(function (x) { return x.join(','); }).join(' ') + '"/><line x1="' + A[0] + '" y1="' + A[1] + '" x2="' + D[0] + '" y2="' + D[1] + '"/></svg>';
+    var tb = ch.thien_ban, ten = $('ten').value.trim();
+    var sol = ch.solar.split(' '), lun = ch.lunar.split(' (')[0].split('/');
+    html += '<div class="center fcen">' +
+      '<div class="ftitle">Lá Số Tử Vi</div>' +
+      '<table>' + (ten ? '<tr><th>Họ tên</th><td colspan="2">' + esc(ten) + '</td></tr>' : '') +
+      '<tr><th>Năm</th><td>' + sol[0].split('/')[2] + ' (' + lun[2] + ')</td><td>' + esc(tb.nam) + '</td></tr>' +
+      '<tr><th>Tháng</th><td>' + (+sol[0].split('/')[1]) + ' (' + (+lun[1]) + (ch.lunar_leap ? ' nhuận' : '') + ')</td><td>' + esc(tb.thang) + '</td></tr>' +
+      '<tr><th>Ngày</th><td>' + (+sol[0].split('/')[0]) + ' (' + (+lun[0]) + ')</td><td>' + esc(tb.ngay) + '</td></tr>' +
+      '<tr><th>Giờ</th><td>' + esc(sol[1] || ch.range) + '</td><td>' + esc(tb.gio) + '</td></tr>' +
+      '<tr><th>Năm xem</th><td>' + esc(han.nam_xem) + ' (' + yx + ')</td><td>' + han.tuoi_mu + ' tuổi</td></tr>' +
+      '<tr><th>Âm dương</th><td colspan="2">' + esc(tb.am_duong) + ' · ' + esc(tb.thuan_ly) + '</td></tr>' +
+      '<tr><th>Bản mệnh</th><td colspan="2">' + esc(tb.ban_menh) + ' – ' + esc(ch.cuc_name) + '<br><small>(' + esc(tb.sinh_khac) + ')</small></td></tr>' +
+      '<tr><th>Thân cư</th><td colspan="2">' + esc(ch.than_palace) + '</td></tr>' +
+      (hoaDiff(ch) ? '<tr><th>Tứ Hóa</th><td colspan="2">Cách ' + st.hoa + '</td></tr>' : '') +
+      '</table></div>';
+    $('board').innerHTML = html;
+    $('legend').hidden = false;
+    $('legend').innerHTML = '<span><b class="hh">M</b>: Miếu <b class="hh">V</b>: Vượng <b class="hh">Đ</b>: Đắc <b class="hh">B</b>: Bình <b class="hh">H</b>: Hãm</span>' +
+      '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH: tiểu hạn · Th.: tháng hạn năm xem</span>';
+  }
+
+  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); $('legend').hidden = true; } renderDetail(); }
 
   /* ---------- form ---------- */
   function initForm() {
@@ -184,12 +265,13 @@
   }
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-g],[data-hoa],[data-c],[data-step],[data-lich],[data-gt],[data-mau]');
+    var t = e.target.closest('[data-g],[data-hoa],[data-c],[data-step],[data-lich],[data-gt],[data-mau],[data-view]');
     if (!t) return;
     if (t.dataset.lich) { form.lich = t.dataset.lich; syncSeg(); return; }
     if (t.dataset.gt) { form.gt = t.dataset.gt; syncSeg(); return; }
     if (!charts) return;
-    if (t.dataset.mau) { st.mode = 'mau'; st.inp = null; st.gio = 1; st.cung = charts[0].menh; $('ferr').textContent = ''; }
+    if (t.dataset.view) { st.view = t.dataset.view; }
+    else if (t.dataset.mau) { st.mode = 'mau'; st.inp = null; st.gio = 1; st.cung = charts[0].menh; $('ferr').textContent = ''; }
     else if (t.dataset.g) st.gio = +t.dataset.g;
     else if (t.dataset.hoa) st.hoa = t.dataset.hoa;
     else if (t.dataset.c) {
@@ -199,6 +281,14 @@
     } else if (t.dataset.step) st.cung = mod12(st.cung + +t.dataset.step);
     render();
   });
+  $('namXem').addEventListener('change', function () { st.nx = +this.value; render(); });
+  $('ten').addEventListener('input', function () { if (st.view === 'day') renderFull(); });
+  var viewTruocIn = null;
+  function truocIn() { if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
+  function sauIn() { if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); } }
+  window.addEventListener('beforeprint', truocIn);
+  window.addEventListener('afterprint', sauIn);
+  $('btnIn').addEventListener('click', function () { truocIn(); setTimeout(function () { window.print(); }, 50); });
   window.addEventListener('hashchange', function () { readHash(); if (st.mode === 'nhap') compute(); render(); });
 
   function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); }); }
