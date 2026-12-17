@@ -1,7 +1,7 @@
 name: Bot Telegram - trả lời lệnh
 on:
   schedule:
-    - cron: '*/5 * * * *'   # 5 phút/lần
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
