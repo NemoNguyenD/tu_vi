@@ -195,9 +195,9 @@ Khi repo có `bot-gas/dist/Code.gs` mới:
 2. **Deploy → Manage deployments** → chọn deployment đang dùng → ✏️ (Edit) → **Version: New version** → **Deploy**.
    - Làm đúng cách này thì **link `/exec` giữ nguyên**, không phải làm lại gì thêm.
    - Nếu lỡ bấm **New deployment** thì link mới sẽ khác: sửa `WEB_APP_URL` rồi chạy lại `caiDat`.
-3. Lời giải (văn mẫu) bot đọc trực tiếp từ web, nên khi web cập nhật `data/luan-giai/van-mau-bot.json` thì bot tự dùng bản mới, **không cần** dán lại code.
+3. Câu chữ vận hạn được **nhúng sẵn trong `Code.gs`**: mỗi khi web đổi `data/luan-giai/van-han.json` hoặc `assets/van-han.js`, phải dán lại `Code.gs` mới (bước 1–2).
 
-Dành cho người sửa code: sửa `bot-gas/src/bot-src.js` (hoặc `assets/*.js`), rồi chạy `node bot-gas/build.js` để sinh lại `dist/Code.gs` và `data/luan-giai/van-mau-bot.json`, và chạy `node bot-gas/test/kiem-tra-gas.js` để kiểm tra (giả lập, không gửi tin thật).
+Dành cho người sửa code: sửa `bot-gas/src/bot-src.js` (hoặc `assets/*.js`), rồi chạy `node bot-gas/build.js` để sinh lại `dist/Code.gs` (kèm kho câu vận hạn), và chạy `node bot-gas/test/kiem-tra-gas.js` để kiểm tra (giả lập, không gửi tin thật).
 
 ---
 
@@ -233,3 +233,8 @@ Dành cho người sửa code: sửa `bot-gas/src/bot-src.js` (hoặc `assets/*.
 | `/help` | Hướng dẫn |
 
 Bản tin tự động: **tối Chủ nhật** (cho tuần tới) và **tối hôm trước mùng 1 âm** (cho tháng âm), trong khung 19h–20h giờ Việt Nam.
+
+Nội dung bản tin (theo Tử Vi Nghiệm Lý – Thiên Lương), mỗi mục có mức 🔹 Thuận / ▫️ Bình / 🔻 Khó:
+- **Bản tin tháng**: đại vận 10 năm, năm đang xem (tiểu hạn), tháng âm (can chi tháng, cung trên lá số, chính tinh), kèm lý do ngắn. Gõ `/thangnay` thì có thêm lý do chi tiết.
+- **Bản tin tuần**: nhắc ngắn tối đa 3 dòng/người: tuần thuộc tháng âm nào, mức tháng, mức đại vận và năm. Không luận theo ngày.
+- Tháng Giêng luôn ở cung Dần; tháng nhuận: 15 ngày đầu tính như tháng trước, từ ngày 16 như tháng sau.

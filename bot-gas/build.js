@@ -1,10 +1,11 @@
 // Ghép assets + src thành 1 file bot-gas/dist/Code.gs (dán thẳng vào Apps Script), và tạo kho luận giải gọn cho bot và cho web.
-// Chạy lại mỗi khi sửa data/luan-giai/van-mau.json.
+// Chạy lại mỗi khi sửa data/luan-giai/van-mau.json, data/luan-giai/van-han.json hoặc assets/*.js.
 // Chạy: node bot-gas/build.js
 const fs = require('fs'), path = require('path');
 const goc = path.join(__dirname, '..');
 const doc = f => fs.readFileSync(path.join(goc, f), 'utf8');
-const parts = ['assets/am-lich.js', 'assets/an-sao.js', 'assets/sao-luu.js', 'assets/luan-giai.js'].map(f => `// ===== ${f} =====\n` + doc(f));
+const parts = ['assets/am-lich.js', 'assets/an-sao.js', 'assets/sao-luu.js', 'assets/luan-giai.js', 'assets/van-han.js'].map(f => `// ===== ${f} =====\n` + doc(f));
+parts.push('// ===== data/luan-giai/van-han.json (kho câu vận hạn) =====\n(typeof globalThis !== \'undefined\' ? globalThis : this).KHO_VAN_HAN = ' + JSON.stringify(JSON.parse(doc('data/luan-giai/van-han.json'))) + ';');
 const out = `// Bot Tử Vi — Google Apps Script. File tự sinh bởi bot-gas/build.js, đừng sửa tay.\n` +
   `// An sao: chuyển từ lasotuvi (MIT, (c) 2016 doanguyen). Âm lịch: Hồ Ngọc Đức.\n` + parts.join('\n') + '\n// ===== bot-gas/src/bot-src.js =====\n' + doc('bot-gas/src/bot-src.js');
 fs.mkdirSync(path.join(__dirname, 'dist'), { recursive: true });

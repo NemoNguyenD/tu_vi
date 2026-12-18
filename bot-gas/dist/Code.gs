@@ -390,7 +390,8 @@
     };
   }
 
-  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, NGU_HANH_SAO: NGU_HANH_SAO, SAO_XAU: SAO_XAU, HANH_TEN: HANH_TEN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa };
+  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, NGU_HANH_SAO: NGU_HANH_SAO, SAO_XAU: SAO_XAU, HANH_TEN: HANH_TEN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa, HANH_CUNG: HANH_CUNG,
+    napAm: function (can, chi) { var c = NAP_AM_FULL[chi][can]; return c ? { code: c, ten: BAN_MENH[c], hanh: HANH_TEN[c[0]] } : null; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.AnSao = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
@@ -399,10 +400,10 @@
    Áp lại đúng công thức an sao gốc (lasotuvi) với Can/Chi của năm xem:
    Lưu Thái Tuế, Lưu Tang Môn, Lưu Bạch Hổ (vòng Thái Tuế), Lưu Lộc Tồn, Lưu Kình Dương, Lưu Đà La,
    Lưu Thiên Mã, Lưu Thiên Khốc, Lưu Thiên Hư, Lưu Tứ Hóa (theo bảng Tứ Hóa cách A).
-   Tiểu hạn theo lasotuvi. Nguyệt hạn: từ cung tiểu hạn năm xem đếm nghịch đến tháng sinh, rồi đếm thuận
-   đến giờ sinh được tháng Giêng; đếm thuận theo tháng âm (khớp tuvi.vn 4/4 lá số, tracuutuvi 1/1);
-   tháng nhuận: 15 ngày đầu tính như tháng trước (cùng số), từ ngày 16 tính như tháng sau (đã chốt với người dùng).
-   Lưu nhật: từ cung nguyệt hạn là mùng 1, đếm thuận đến ngày âm. (Quy ước, chưa có nguồn đối chiếu.) */
+   Tiểu hạn theo lasotuvi. Nguyệt hạn theo Tử Vi Nghiệm Lý (Thiên Lương, tr.135): tháng Giêng luôn ở cung Dần,
+   tháng k ở cung Dần + (k−1); can tháng đổi theo can năm (đã chốt với người dùng 18/12/2026, thay cách đếm từ cung tiểu hạn).
+   Tháng nhuận: 15 ngày đầu tính như tháng trước (cùng số), từ ngày 16 tính như tháng sau (đã chốt với người dùng).
+   Không tính lưu nhật (sách không bàn, chưa có nguồn). */
 (function (g) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
@@ -428,7 +429,7 @@
       if (tuoi >= h.daivan && tuoi < h.daivan + 10) daiHan = h.id;
       if (h.tieuhan === CHI[chiX]) tieuHan = h.id;
     });
-    var thangGieng = dc(tieuHan, -(chart.lunar_month - 1), chart.gio_chi - 1);
+    var thangGieng = 3; // cung Dần
     var locTon = AS.CAN_LOCTON[canX];
     var luu = [
       ['L.Thái Tuế', chiX, 'Thái Tuế'], ['L.Tang Môn', dc(chiX, 2), 'Tang Môn'], ['L.Bạch Hổ', dc(chiX, 8), 'Bạch Hổ'],
@@ -447,13 +448,13 @@
   function hanNgay(chart, d, m, y) {
     var l = AL.solar2lunar(d, m, y, 7), n = hanNam(chart, l.y);
     var thangHan = l.leap && l.d > 15 ? (l.m % 12) + 1 : l.m;
-    var nguyetHan = dc(n.thang_gieng, thangHan - 1), luuNhat = dc(nguyetHan, l.d - 1);
+    var nguyetHan = dc(n.thang_gieng, thangHan - 1);
     var cung = function (id) { return id ? { id: id, chi: CHI[id], palace: chart.houses[CHI[id]].palace } : null; };
     return {
       ngay_duong: d + '/' + m + '/' + y,
       ngay_am: l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + '/' + l.y,
       nam_xem: n.nam_xem, tuoi_mu: n.tuoi_mu, thang_han: thangHan, am: l,
-      dai_han: cung(n.dai_han), tieu_han: cung(n.tieu_han), nguyet_han: cung(nguyetHan), luu_nhat: cung(luuNhat),
+      dai_han: cung(n.dai_han), tieu_han: cung(n.tieu_han), nguyet_han: cung(nguyetHan),
       sao_luu: n.sao_luu.map(function (x) { return { name: x.name, cung: cung(x.pos) }; })
     };
   }
@@ -606,6 +607,159 @@
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.LuanGiai = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
+// ===== assets/van-han.js =====
+/* Đánh giá vận hạn và cách cục theo Tử Vi Nghiệm Lý Toàn Thư (Thiên Lương).
+   Chỉ dùng các quy tắc sách nêu rõ (số trang theo bản Tủ sách Helen, ghi trong kiem-chung-AI.xlsx):
+   - Đại vận (tr.133–139): Thiên thời = hành tam hợp cung đại vận so với hành tam hợp tuổi;
+     Nhân hòa = chính tinh cung hạn cùng nhóm với Mệnh, tránh lục sát (nhất là Không Kiếp); Địa lợi = hành cung so với bản mệnh.
+   - Tiểu hạn (tr.134–135): so Can năm xem với Can tuổi; năm xung, năm phá; so nạp âm.
+   - Nguyệt hạn (tr.135): tháng Giêng luôn ở cung Dần, can tháng đổi theo can năm; xét như tiểu hạn.
+   - Cách cục: vị trí Mệnh/Thân trong vòng Thái Tuế (tr.114–117, 136–139), Thiên La Địa Võng (tr.34), Tam Hóa liên châu (tr.202).
+   Kết quả chỉ chia 3 mức: 2 Thuận, 1 Bình, 0 Khó (không dùng tỷ lệ %). */
+(function (g) {
+  'use strict';
+  var isNode = typeof module !== 'undefined' && module.exports;
+  var AS = isNode ? require('./an-sao.js') : g.AnSao;
+  var CHI = AS.CHI, CAN = AS.CAN, dc = AS.dc;
+  var MUC = ['Khó', 'Bình', 'Thuận'];
+  var HANH_CAN = [null, 'Mộc', 'Mộc', 'Hỏa', 'Hỏa', 'Thổ', 'Thổ', 'Kim', 'Kim', 'Thủy', 'Thủy'];
+  var HANH_TAM_HOP = ['Mộc', 'Thủy', 'Kim', 'Hỏa']; // theo chi % 4: Hợi Mão Mùi, Thân Tý Thìn, Tỵ Dậu Sửu, Dần Ngọ Tuất
+  var SINH = { 'Mộc': 'Hỏa', 'Hỏa': 'Thổ', 'Thổ': 'Kim', 'Kim': 'Thủy', 'Thủy': 'Mộc' };
+  var KHAC = { 'Mộc': 'Thổ', 'Thổ': 'Thủy', 'Thủy': 'Hỏa', 'Hỏa': 'Kim', 'Kim': 'Mộc' };
+  var PHA = { 1: 10, 10: 1, 2: 5, 5: 2, 3: 12, 12: 3, 4: 7, 7: 4, 6: 9, 9: 6, 8: 11, 11: 8 }; // Tý-Dậu, Sửu-Thìn, Dần-Hợi, Mão-Ngọ, Tỵ-Thân, Mùi-Tuất
+  var NHOM_A = ['Tử Vi', 'Thiên Phủ', 'Vũ Khúc', 'Thiên Tướng', 'Liêm Trinh', 'Thất Sát', 'Phá Quân', 'Tham Lang'];
+  var NHOM_B = ['Thiên Cơ', 'Thái Âm', 'Thiên Đồng', 'Thiên Lương', 'Cự Môn', 'Thái Dương'];
+  var SAT = ['Kình Dương', 'Đà La', 'Hỏa Tinh', 'Linh Tinh', 'Địa Không', 'Địa Kiếp'];
+  // vòng Thái Tuế: độ lệch (chi cung − chi tuổi) mod 4 → nhóm tam hợp
+  var VONG = [
+    { ma: 'thai_tue', ten: 'Thái Tuế – Quan Phù – Bạch Hổ' }, { ma: 'thien_khong', ten: 'Thiếu Dương (Thiên Không) – Tử Phù – Phúc Đức' },
+    { ma: 'tue_pha', ten: 'Tang Môn – Tuế Phá – Điếu Khách' }, { ma: 'long_duc', ten: 'Thiếu Âm – Long Đức – Trực Phù' }];
+
+  /* quan hệ của "hạn" đối với "mình": dong | sinh_nhap (hạn sinh mình) | sinh_xuat (mình sinh hạn) | khac_nhap | khac_xuat */
+  function quanHe(han, minh) {
+    if (han === minh) return 'dong';
+    if (SINH[han] === minh) return 'sinh_nhap';
+    if (SINH[minh] === han) return 'sinh_xuat';
+    if (KHAC[han] === minh) return 'khac_nhap';
+    return 'khac_xuat';
+  }
+  var hanhTamHop = function (chi) { return HANH_TAM_HOP[chi % 4]; };
+  var nhomVong = function (chi, chiTuoi) { return VONG[(((chi - chiTuoi) % 4) + 4) % 4]; };
+  function cungChi(chart, chi) { return chart.houses[CHI[chi]]; }
+  var ten = function (s) { return s.name; };
+  function nhomSao(h) {
+    var m = h.main.length ? h.main : [];
+    if (!m.length) return null;
+    return NHOM_A.indexOf(m[0]) >= 0 ? 'A' : NHOM_B.indexOf(m[0]) >= 0 ? 'B' : null;
+  }
+  function chinhTinh(chart, h) { // cung vô chính diệu mượn chính tinh cung đối diện
+    if (h.main.length) return { h: h, muon: false };
+    return { h: cungChi(chart, dc(h.id, 6)), muon: true };
+  }
+  var clamp = function (x) { return Math.max(0, Math.min(2, x)); };
+
+  /* Đại vận chứa tuổi mụ `tuoi` (null nếu chưa vào đại vận đầu) */
+  function cungDaiVan(chart, tuoi) {
+    for (var k in chart.houses) { var h = chart.houses[k]; if (tuoi >= h.daivan && tuoi < h.daivan + 10) return h; }
+    return null;
+  }
+  function daiVan(chart, h) {
+    var chiTuoi = chart.chi_nam, ly = [];
+    var qh = quanHe(hanhTamHop(h.id), hanhTamHop(chiTuoi)), vong = nhomVong(h.id, chiTuoi);
+    var coMa = h.stars.some(function (s) { return s.name === 'Thiên Mã'; });
+    var tt = { dong: 2, khac_xuat: coMa ? 2 : 1, sinh_xuat: 1, sinh_nhap: 0, khac_nhap: 0 }[qh];
+    ly.push({ ma: 'thien_thoi_' + qh, vong: vong.ten });
+    if (qh === 'khac_xuat' && coMa) ly.push({ ma: 'co_ma' });
+    var muc = tt;
+    // Nhân hòa
+    var m = chinhTinh(chart, cungChi(chart, chart.menh)), d = chinhTinh(chart, h);
+    var nm = nhomSao(m.h), nd = nhomSao(d.h);
+    if (nm && nd && nm === nd) { muc += 1; ly.push({ ma: 'nhan_hoa', sao: d.h.main.slice(0, 2).join(', ') }); }
+    else if (nm && nd) ly.push({ ma: 'khac_nhom', sao: d.h.main.slice(0, 2).join(', ') });
+    var sat = h.stars.map(ten).filter(function (s) { return SAT.indexOf(s) >= 0; });
+    var kk = sat.filter(function (s) { return s === 'Địa Không' || s === 'Địa Kiếp'; });
+    if (kk.length || sat.length >= 2) { muc -= 1; ly.push({ ma: 'sat', sao: sat.join(', ') }); }
+    // Địa lợi (chỉ ghi chú)
+    var hanhCung = AS.HANH_CUNG[h.id], hanhMenh = AS.napAm(chart.can_nam, chart.chi_nam).hanh, ql = quanHe(hanhCung, hanhMenh);
+    if (ql === 'dong' || ql === 'sinh_nhap') ly.push({ ma: 'dia_loi', hanh: hanhCung, menh: hanhMenh });
+    muc = clamp(muc);
+    return { cung: h.palace, chi: h.chi, id: h.id, tu: h.daivan, den: h.daivan + 9, muc: muc, nhan: MUC[muc], quan_he: qh, vong: vong.ma, ly_do: ly };
+  }
+  /* Tất cả đại vận trong đời, theo thứ tự tuổi */
+  function cacDaiVan(chart) {
+    return Object.keys(chart.houses).map(function (k) { return chart.houses[k]; })
+      .sort(function (a, b) { return a.daivan - b.daivan; }).map(function (h) { return daiVan(chart, h); });
+  }
+
+  /* So can + chi của một thời hạn (năm hoặc tháng) với tuổi */
+  function soCan(canHan, chart) {
+    var qh = quanHe(HANH_CAN[canHan], HANH_CAN[chart.can_nam]);
+    return { qh: qh, muc: { sinh_nhap: 2, khac_xuat: 1, dong: 1, sinh_xuat: 0, khac_nhap: 0 }[qh] };
+  }
+  function tieuHan(chart, lunarYear) {
+    var canX = (lunarYear + 6) % 10 + 1, chiX = (lunarYear + 8) % 12 + 1, ly = [];
+    var c = soCan(canX, chart);
+    ly.push({ ma: 'can_' + c.qh });
+    var xung = dc(chiX, 6) === chart.chi_nam, pha = PHA[chiX] === chart.chi_nam;
+    if (xung && c.qh === 'khac_nhap') ly.push({ ma: 'thien_khac_dia_xung' });
+    else if (xung) ly.push({ ma: 'xung' });
+    if (pha) ly.push({ ma: 'pha' });
+    var na = AS.napAm(chart.can_nam, chart.chi_nam), nx = AS.napAm(canX, chiX), qn = quanHe(nx.hanh, na.hanh);
+    if (qn === 'sinh_xuat' || qn === 'khac_nhap') ly.push({ ma: 'nap_am_xau', a: na.ten, b: nx.ten });
+    else if (qn === 'sinh_nhap' || qn === 'dong') ly.push({ ma: 'nap_am_tot', a: na.ten, b: nx.ten });
+    var tuoi = lunarYear - chart.lunar_year + 1, th = null;
+    for (var k in chart.houses) if (chart.houses[k].tieuhan === CHI[chiX]) th = chart.houses[k];
+    return { nam: CAN[canX] + ' ' + CHI[chiX], can: canX, chi: chiX, tuoi_mu: tuoi, muc: c.muc, nhan: MUC[c.muc], ly_do: ly,
+      cung: th ? th.palace : '', cung_chi: th ? th.chi : '', dai_van: (function () { var h = cungDaiVan(chart, tuoi); return h ? daiVan(chart, h) : null; })() };
+  }
+  /* Tháng âm `thang` (1–12) của năm âm lunarYear: tháng Giêng luôn ở Dần (tr.135) */
+  function thang(chart, lunarYear, t) {
+    var canX = (lunarYear + 6) % 10 + 1, canGieng = (canX * 2 + 1) % 10 || 10;
+    var can = ((canGieng + t - 2) % 10) + 1, chi = dc(3, t - 1), h = cungChi(chart, chi), c = soCan(can, chart);
+    return { thang: t, can_chi: CAN[can] + ' ' + CHI[chi], chi: chi, cung: h.palace, muc: c.muc, nhan: MUC[c.muc], ly_do: [{ ma: 'can_' + c.qh }],
+      sao: h.main.slice() };
+  }
+  function cacThang(chart, lunarYear) { var a = []; for (var t = 1; t <= 12; t++) a.push(thang(chart, lunarYear, t)); return a; }
+
+  /* Cách cục */
+  function cachCuc(chart) {
+    var out = [], chiTuoi = chart.chi_nam;
+    var hm = cungChi(chart, chart.menh), ht = cungChi(chart, chart.than);
+    var vm = nhomVong(hm.id, chiTuoi), vt = nhomVong(ht.id, chiTuoi);
+    out.push({ ma: 'vong_menh_' + vm.ma, nhom: vm.ten });
+    if (ht.id !== hm.id && vt.ma !== vm.ma) out.push({ ma: 'vong_than_' + vt.ma, nhom: vt.ten });
+    [hm, ht].forEach(function (h, i) {
+      if (i === 1 && h.id === hm.id) return;
+      if ((h.chi === 'Thìn' || h.chi === 'Tuất') && h.stars.some(function (s) { return s.name === 'Đà La'; }))
+        out.push({ ma: 'la_vong', noi: i ? 'Thân' : 'Mệnh', chi: h.chi, nhom_a: nhomSao(h) === 'A' });
+    });
+    var HOA3 = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa'];
+    var hoaO = function (h) { return h.stars.map(ten).filter(function (s) { return HOA3.indexOf(s) >= 0; }); };
+    var dem = function (list) { var s = {}; list.forEach(function (h) { hoaO(h).forEach(function (x) { s[x] = 1; }); }); return Object.keys(s).length === 3 && list.every(function (h) { return hoaO(h).length; }); };
+    var phu = cungChi(chart, dc(hm.id, 1)), huynh = cungChi(chart, dc(hm.id, -1));
+    if (dem([phu, hm, huynh])) out.push({ ma: 'lien_chau' });
+    else if (dem([hm, cungChi(chart, dc(hm.id, 4)), cungChi(chart, dc(hm.id, 8))])) out.push({ ma: 'tam_hoa_menh' });
+    return out;
+  }
+
+  /* Ghép lời từ kho (data/luan-giai/van-han.json) — xưng anh/chị theo lá số */
+  function loi(kho, x, chart) {
+    var t = (kho && kho.cau && kho.cau[x.ma]) || '';
+    var xh = chart.gender === 'Nữ' ? 'chị' : 'anh';
+    return t.replace(/\{(\w+)\}/g, function (_, k) {
+      if (k === 'xh') return xh;
+      if (k === 'Xh') return xh.charAt(0).toUpperCase() + xh.slice(1);
+      return x[k] != null ? x[k] : '';
+    });
+  }
+
+  var api = { quanHe: quanHe, daiVan: daiVan, cacDaiVan: cacDaiVan, cungDaiVan: cungDaiVan, tieuHan: tieuHan, thang: thang, cacThang: cacThang,
+    cachCuc: cachCuc, loi: loi, MUC: MUC, HANH_CAN: HANH_CAN, nhomVong: nhomVong };
+  if (isNode) module.exports = api; else g.VanHan = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+// ===== data/luan-giai/van-han.json (kho câu vận hạn) =====
+(typeof globalThis !== 'undefined' ? globalThis : this).KHO_VAN_HAN = {"phien_ban":"2026-12-18","nguon":"Theo Tử Vi Nghiệm Lý Toàn Thư (Thiên Lương). Chỉ là tham khảo, không phải dự báo chắc chắn.","muc":{"Thuận":"Thuận","Bình":"Bình","Khó":"Khó"},"cau":{"thien_thoi_dong":"Đại vận đi vào nhóm tam hợp của tuổi ({vong}), sách gọi là được thiên thời: đây là giai đoạn dễ thành công nhất.","thien_thoi_sinh_nhap":"Hành của đại vận sinh cho hành của tuổi (nhóm {vong}): thuận lợi đến dễ nhưng hay hụt hẫng, {xh} nên thận trọng, tránh mở rộng quá sức.","thien_thoi_sinh_xuat":"Hành của tuổi sinh cho hành của đại vận (nhóm {vong}): công sức {xh} bỏ ra người khác hưởng nhiều, bản thân được ít hơn.","thien_thoi_khac_xuat":"Hành của tuổi khắc hành của đại vận (nhóm {vong}): {xh} phải tự gắng sức mới được việc.","thien_thoi_khac_nhap":"Hành của đại vận khắc hành của tuổi (nhóm {vong}): thế yếu, khó tranh đua, {xh} nên giữ gìn hơn là mạo hiểm.","co_ma":"Cung đại vận có Thiên Mã nên sự gắng sức dễ có kết quả.","nhan_hoa":"Chính tinh cung đại vận ({sao}) cùng nhóm với chính tinh cung Mệnh, sách gọi là được nhân hòa: dễ được lòng người, có người giúp.","khac_nhom":"Chính tinh cung đại vận ({sao}) khác nhóm với cung Mệnh nên {xh} cần mềm mỏng trong quan hệ.","sat":"Cung đại vận có {sao} nên vất vả hơn, cần đề phòng hao tổn.","dia_loi":"Hành của cung ({hanh}) hợp với bản mệnh ({menh}) nên chỗ đứng của {xh} khá yên ổn.","can_sinh_nhap":"Can của thời hạn sinh cho can tuổi: thuận, dễ được giúp.","can_khac_xuat":"Can tuổi khắc can của thời hạn: {xh} phải chủ động, cố gắng thì được.","can_dong":"Can của thời hạn cùng hành với can tuổi: bình, dễ chao đảo khi gặp sao xấu.","can_sinh_xuat":"Can tuổi sinh cho can của thời hạn: dễ hao tiền, tốn sức, {xh} nên giữ gìn.","can_khac_nhap":"Can của thời hạn khắc can tuổi: nhiều trở ngại, {xh} nên thận trọng.","xung":"Chi năm xung với chi tuổi: dễ có thay đổi, va chạm.","thien_khac_dia_xung":"Can năm khắc can tuổi lại xung chi tuổi (thiên khắc địa xung): năm cần đặc biệt thận trọng.","pha":"Chi năm phá chi tuổi: dễ hao hụt, việc dở dang.","nap_am_xau":"Nạp âm của năm ({b}) không lợi cho nạp âm tuổi ({a}).","nap_am_tot":"Nạp âm của năm ({b}) hỗ trợ nạp âm tuổi ({a}).","tieu_han_phu":"Tiểu hạn chỉ làm tăng giảm phần nhỏ; đại vận mới quyết phần chính.","vong_menh_thai_tue":"Mệnh nằm trong nhóm {nhom} của tuổi: sách xem đây là chỗ đứng vững nhất, người có trách nhiệm, có tư cách; sao tốt xấu chỉ là lớp áo ngoài.","vong_menh_thien_khong":"Mệnh nằm trong nhóm {nhom}: {xh} khôn ngoan, nhìn xa, biết lùi khi cần; thành công thường đến sau thất bại.","vong_menh_tue_pha":"Mệnh nằm trong nhóm {nhom}: {xh} dễ có tâm trạng bất mãn, khó toại ý; nên giữ chính đạo để cái tốt của sao được trọn.","vong_menh_long_duc":"Mệnh nằm trong nhóm {nhom}: thế dễ chịu thua thiệt, {xh} hợp lấy đức độ, nhẫn nhịn làm chỗ dựa.","vong_than_thai_tue":"Thân nằm trong nhóm {nhom}: về sau {xh} có chỗ đứng vững, giữ được lý tưởng của mình.","vong_than_thien_khong":"Thân nằm trong nhóm {nhom}: về sau {xh} khôn ngoan, biết tránh tranh giành để giữ mình.","vong_than_tue_pha":"Thân nằm trong nhóm {nhom}: về sau {xh} dễ thấy bị gò ép, không được thi thố như ý.","vong_than_long_duc":"Thân nằm trong nhóm {nhom}: về sau {xh} thiên về sống đạo đức, nhẫn nhịn.","la_vong":"{noi} ở {chi} có Đà La (Thiên La Địa Võng): dễ bị gò bó, khó vùng vẫy; nhóm sao Tử Phủ Sát Phá Tham ngại thế này hơn nhóm Cơ Nguyệt Đồng Lương.","lien_chau":"Hóa Khoa, Hóa Quyền, Hóa Lộc nằm liền ở Phụ Mẫu, Mệnh, Huynh Đệ (Tam Hóa liên châu): được nhờ nền nếp gia đình, rất đẹp.","tam_hoa_menh":"Hóa Khoa, Hóa Quyền, Hóa Lộc hội đủ ở Mệnh, Tài Bạch, Quan Lộc: {xh} tự tạo dựng được thành quả cho mình."}};
 // ===== bot-gas/src/bot-src.js =====
 /* Bot Telegram Tử Vi — Google Apps Script + Google Sheet.
    File này được bot-gas/build.js ghép sau các file assets/*.js (AmLich, AnSao, SaoLuu, LuanGiai) thành bot-gas/dist/Code.gs.
@@ -613,13 +767,14 @@
      TELEGRAM_BOT_TOKEN · WEBHOOK_KEY (chuỗi tự đặt, chỉ chữ/số/_-) · WEB_APP_URL (link /exec sau khi Deploy)
      WEB_URL (tuỳ chọn, mặc định https://nemonguyend.github.io/tu_vi/)
    Dữ liệu: tab DangKy (danh sách đăng ký, xem/sửa tay được), tab NhatKy (lỗi). Phiên đăng ký bằng nút: CacheService (1 giờ).
-   Lời giải: chỉ ghép văn mẫu đã duyệt (data/luan-giai/van-mau-bot.json trên web); không có lời bình do máy viết. */
+   Bản tin: vận hạn theo Tử Vi Nghiệm Lý (assets/van-han.js + data/luan-giai/van-han.json, nhúng sẵn khi build):
+   đại vận, tiểu hạn năm, tháng âm (tháng Giêng luôn ở Dần). Câu chữ lấy từ kho đã duyệt; không có lời bình do máy viết. */
 var GOC = (typeof globalThis !== 'undefined') ? globalThis : this;
-const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai;
+const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai, VH = GOC.VanHan, KVH = GOC.KHO_VAN_HAN;
 const CHI = AS.CHI;
 const WEB_MAC_DINH = 'https://nemonguyend.github.io/tu_vi/';
 const pad = n => (n < 10 ? '0' : '') + n;
-const CUOI = 'Lời giải là luận lá số gốc cho cung hạn đi qua (văn mẫu + sách), không phải lời đoán riêng cho tuần/tháng.';
+const CUOI = 'Theo Tử Vi Nghiệm Lý (Thiên Lương): đại vận quyết phần chính, năm và tháng chỉ tăng giảm phần nhỏ. Chỉ để tham khảo, không phải dự báo chắc chắn.';
 const CAP_NHAT = ['message', 'callback_query'];
 
 function getEnv() {
@@ -715,17 +870,6 @@ function docWz(env, chat, uid) { const v = CacheService.getScriptCache().get(kho
 function ghiWz(env, chat, uid, st) { CacheService.getScriptCache().put(khoaWz(chat, uid), JSON.stringify(st), 3600); }
 function xoaWz(env, chat, uid) { CacheService.getScriptCache().remove(khoaWz(chat, uid)); }
 
-/* Kho luận giải gọn: tải từ web mỗi lần chạy (giữ trong bộ nhớ của lần chạy đó) */
-let KHO = null;
-function kho(env) {
-  if (KHO) return KHO;
-  try {
-    const r = UrlFetchApp.fetch(env.WEB_URL + 'data/luan-giai/van-mau-bot.json', { muteHttpExceptions: true });
-    if (r.getResponseCode() === 200) KHO = JSON.parse(r.getContentText());
-  } catch (e) { ghiLoi('tải kho luận giải', e); }
-  return KHO || { muc: [] };
-}
-
 /* ================= ngày giờ, lá số, bản tin ================= */
 function nowVN(t) {
   const v = new Date((t ? new Date(t) : new Date()).getTime() + 7 * 3600e3);
@@ -744,37 +888,39 @@ function link(env, r) {
 }
 function cungTxt(c) { return c ? `${c.palace} (${c.chi})` : '—'; }
 
-function loiGiaiCung(lg, nhan, c, chiTiet) {
-  const p = lg.phan1.find(x => x.cung === c.palace);
-  const out = [`📖 ${nhan} ở ${cungTxt(c)} – luận lá số gốc:`];
-  if (!p || !p.muc.length) { out.push('• Sách chưa có mục cho cung này.'); return out; }
-  p.muc.forEach(m => {
-    out.push('• ' + (m.muon ? '[' + m.muon + '] ' : '') + (m.van || m.van_mau) + (m.van_can ? ' ' + m.van_can : ''));
-    if (!chiTiet || !m.trich) return;
-    const q = m.trich;
-    out.push(`  “${q.t}” — ${q.n}`);
-  });
-  return out;
-}
-function khoiNguoi(r, jdA, jdB, chiTiet, kh) {
-  const chart = AS.lapLaSo(inpOf(r));
-  const o0 = jd2(jdA), first = SL.hanNgay(chart, o0.d, o0.m, o0.y, r.h);
-  const lines = [`👤 ${moTa(r)}`, `Đại hạn: ${cungTxt(first.dai_han)} · Tiểu hạn: ${cungTxt(first.tieu_han)}`];
-  let last = null; const nh = [];
+const DAU = ['🔻', '▫️', '🔹']; // Khó, Bình, Thuận (kèm chữ, không chỉ dựa vào ký hiệu)
+const mucTxt = x => `${DAU[x.muc]} ${x.nhan}`;
+const loiVH = (x, chart) => VH.loi(KVH, x, chart);
+/* Các tháng âm (năm, tháng hạn) mà khoảng ngày jdA..jdB đi qua; tháng nhuận: 15 ngày đầu như tháng trước, từ ngày 16 như tháng sau */
+function cacThangHan(chart, jdA, jdB) {
+  const ds = [];
   for (let jd = jdA; jd <= jdB; jd++) {
-    const o = jd2(jd), h = SL.hanNgay(chart, o.d, o.m, o.y, r.h);
-    const key = h.nguyet_han.id + '|' + h.nam_xem;
-    if (key !== last) { nh.push({ from: o, h }); last = key; }
+    const o = jd2(jd), h = SL.hanNgay(chart, o.d, o.m, o.y), key = h.am.y + '|' + h.thang_han;
+    if (!ds.length || ds[ds.length - 1].key !== key) ds.push({ key, from: o, nam: h.am.y, t: h.thang_han });
   }
-  if (nh.length === 1) lines.push(`Nguyệt hạn: ${cungTxt(nh[0].h.nguyet_han)}`);
-  else nh.forEach(x => lines.push(`Nguyệt hạn từ ${pad(x.from.d)}/${pad(x.from.m)}: ${cungTxt(x.h.nguyet_han)}${x.h.nam_xem !== first.nam_xem ? ' (năm ' + x.h.nam_xem + ')' : ''}`));
-  const years = [];
-  nh.forEach(x => { if (!years.find(y => y.nam === x.h.nam_xem)) years.push({ nam: x.h.nam_xem, h: x.h }); });
-  const lg = LG.ghep(chart, kh, false), daIn = {};
-  nh.forEach(x => { const c = x.h.nguyet_han; if (daIn[c.palace]) return; daIn[c.palace] = 1; lines.push(...loiGiaiCung(lg, 'Nguyệt hạn', c, chiTiet)); });
-  if (chiTiet) years.forEach(y => {
-    const c = y.h.tieu_han; if (daIn['t' + c.palace]) return; daIn['t' + c.palace] = 1;
-    lines.push(...loiGiaiCung(lg, 'Tiểu hạn' + (years.length > 1 ? ' năm ' + y.nam : ''), c, chiTiet));
+  return ds;
+}
+function khoiNguoi(r, kieu, jdA, jdB, chiTiet) {
+  const chart = AS.lapLaSo(inpOf(r));
+  const ds = cacThangHan(chart, jdA, jdB), th = VH.tieuHan(chart, ds[0].nam), dv = th.dai_van;
+  const lines = [`👤 ${moTa(r)}`];
+  const thangLine = x => { const t = VH.thang(chart, x.nam, x.t); return { t, s: `Tháng ${t.thang} (${t.can_chi}) · cung ${t.cung}: ${mucTxt(t)}` }; };
+  if (kieu === 'tuan') { // nhắc ngắn, tối đa 3 dòng
+    lines.push(ds.map((x, i) => (ds.length > 1 ? `Từ ${pad(x.from.d)}/${pad(x.from.m)}: ` : 'Tuần này thuộc ') + thangLine(x).s).join('\n'));
+    lines.push(dv ? `Đại vận ${dv.tu}–${dv.den} tuổi (cung ${dv.cung}): ${mucTxt(dv)} · Năm ${th.nam}: ${mucTxt(th)}` : `Năm ${th.nam}: ${mucTxt(th)}`);
+    return lines.join('\n');
+  }
+  lines.push(dv ? `Đại vận ${dv.tu}–${dv.den} tuổi · cung ${dv.cung} (${dv.chi}): ${mucTxt(dv)}` : 'Chưa vào đại vận đầu tiên.');
+  if (dv && chiTiet) dv.ly_do.forEach(x => lines.push('• ' + loiVH(x, chart)));
+  lines.push(`Năm ${th.nam} · ${th.tuoi_mu} tuổi${th.cung ? ' · tiểu hạn cung ' + th.cung + ' (' + th.cung_chi + ')' : ''}: ${mucTxt(th)}`);
+  if (chiTiet) th.ly_do.forEach(x => lines.push('• ' + loiVH(x, chart)));
+  const daNam = {};
+  ds.forEach(x => {
+    if (x.nam !== ds[0].nam && !daNam[x.nam]) { daNam[x.nam] = 1; const t2 = VH.tieuHan(chart, x.nam); lines.push(`Năm ${t2.nam}: ${mucTxt(t2)}`); }
+    const { t, s } = thangLine(x);
+    lines.push((ds.length > 1 ? `Từ ${pad(x.from.d)}/${pad(x.from.m)} – ` : '') + s);
+    lines.push('• ' + loiVH(t.ly_do[0], chart));
+    lines.push('• Chính tinh cung tháng: ' + (t.sao.length ? t.sao.join(', ') : 'vô chính diệu'));
   });
   return lines.join('\n');
 }
@@ -793,9 +939,9 @@ function tieuDe(kieu, a, b) {
   if (l.leap) s += `\n(Tháng nhuận: 15 ngày đầu tính hạn như tháng ${l.m}, từ ngày 16 như tháng ${l.m % 12 + 1})`;
   return s;
 }
-function banTinMot(r, kieu, a, b, chiTiet, kh, coTieuDe) {
+function banTinMot(r, kieu, a, b, chiTiet, coTieuDe) {
   let body;
-  try { body = khoiNguoi(r, a, b, chiTiet, kh); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
+  try { body = khoiNguoi(r, kieu, a, b, chiTiet); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
   return (coTieuDe ? tieuDe(kieu, a, b) + '\n\n' : '') + body + '\n\n' + CUOI;
 }
 
@@ -947,7 +1093,7 @@ function xuLyLenh(env, msg) {
 }
 function guiBanTinRieng(env, chat, r, kieu, replyTo) {
   const now = nowVN(), [a, b] = kieu === 'tuan' ? tuanNay(now) : thangAmChua(now.jd);
-  return send(env, chat, banTinMot(r, kieu, a, b, true, kho(env), true), { replyTo });
+  return send(env, chat, banTinMot(r, kieu, a, b, true, true), { replyTo });
 }
 
 /* Tin trả lời vào tin hỏi của bot (ngày sinh / tên) */
@@ -1029,7 +1175,7 @@ function chayBanTin(env, t, ep, opt) {
     }
     hd = { ngay: hom, q };
   }
-  const kh = hd.q.length ? kho(env) : null, ds = hd.q.length ? docDS(env) : [], nghi = opt.nghi == null ? NGHI_MS : opt.nghi;
+  const ds = hd.q.length ? docDS(env) : [], nghi = opt.nghi == null ? NGHI_MS : opt.nghi;
   let truoc = null;
   while (hd.q.length) {
     if (Date.now() - batDau > (opt.gioiHan || GIOI_HAN_MS)) break;
@@ -1039,7 +1185,7 @@ function chayBanTin(env, t, ep, opt) {
       if (it.tieu_de) send(env, it.chat, tieuDe(it.kieu, it.a, it.b));
       else {
         const r = ds.find(x => x.chat_id === it.chat && x.user_id === it.user);
-        if (r) send(env, it.chat, banTinMot(r, it.kieu, it.a, it.b, false, kh, false));
+        if (r) send(env, it.chat, banTinMot(r, it.kieu, it.a, it.b, false, false));
       }
       truoc = it.chat;
     } catch (e) { ghiLoi('gửi bản tin ' + it.chat, e); }
@@ -1118,8 +1264,7 @@ function caiDat() {
   xoaTrigger('banTinHangNgay');
   ScriptApp.newTrigger('banTinHangNgay').timeBased().everyDays(1).atHour(19).create();
   out.push('✅ Đã hẹn bản tin: mỗi ngày trong khung 19h–20h (múi giờ ' + Session.getScriptTimeZone() + ')');
-  const kh = kho(env);
-  out.push(kh.muc.length ? '✅ Đọc được kho luận giải: ' + kh.muc.length + ' mục' : '⚠️ Chưa đọc được kho luận giải (kiểm tra WEB_URL và file data/luan-giai/van-mau-bot.json trên web)');
+  out.push(KVH && KVH.cau ? '✅ Kho câu vận hạn: ' + Object.keys(KVH.cau).length + ' câu (nhúng sẵn trong Code.gs)' : '⚠️ Thiếu kho câu vận hạn: chạy lại node bot-gas/build.js rồi dán Code.gs mới');
   const s = out.join('\n'); console.log(s); return s;
 }
 /* Dự phòng: nếu webhook báo lỗi/gửi trùng nhiều → bot tự hỏi tin mới mỗi phút (trả lời chậm tối đa ~1 phút) */

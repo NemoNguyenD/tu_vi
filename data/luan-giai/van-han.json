@@ -1,0 +1,45 @@
+{
+ "phien_ban": "2026-12-18",
+ "nguon": "Theo Tử Vi Nghiệm Lý Toàn Thư (Thiên Lương). Chỉ là tham khảo, không phải dự báo chắc chắn.",
+ "muc": {
+  "Thuận": "Thuận",
+  "Bình": "Bình",
+  "Khó": "Khó"
+ },
+ "cau": {
+  "thien_thoi_dong": "Đại vận đi vào nhóm tam hợp của tuổi ({vong}), sách gọi là được thiên thời: đây là giai đoạn dễ thành công nhất.",
+  "thien_thoi_sinh_nhap": "Hành của đại vận sinh cho hành của tuổi (nhóm {vong}): thuận lợi đến dễ nhưng hay hụt hẫng, {xh} nên thận trọng, tránh mở rộng quá sức.",
+  "thien_thoi_sinh_xuat": "Hành của tuổi sinh cho hành của đại vận (nhóm {vong}): công sức {xh} bỏ ra người khác hưởng nhiều, bản thân được ít hơn.",
+  "thien_thoi_khac_xuat": "Hành của tuổi khắc hành của đại vận (nhóm {vong}): {xh} phải tự gắng sức mới được việc.",
+  "thien_thoi_khac_nhap": "Hành của đại vận khắc hành của tuổi (nhóm {vong}): thế yếu, khó tranh đua, {xh} nên giữ gìn hơn là mạo hiểm.",
+  "co_ma": "Cung đại vận có Thiên Mã nên sự gắng sức dễ có kết quả.",
+  "nhan_hoa": "Chính tinh cung đại vận ({sao}) cùng nhóm với chính tinh cung Mệnh, sách gọi là được nhân hòa: dễ được lòng người, có người giúp.",
+  "khac_nhom": "Chính tinh cung đại vận ({sao}) khác nhóm với cung Mệnh nên {xh} cần mềm mỏng trong quan hệ.",
+  "sat": "Cung đại vận có {sao} nên vất vả hơn, cần đề phòng hao tổn.",
+  "dia_loi": "Hành của cung ({hanh}) hợp với bản mệnh ({menh}) nên chỗ đứng của {xh} khá yên ổn.",
+
+  "can_sinh_nhap": "Can của thời hạn sinh cho can tuổi: thuận, dễ được giúp.",
+  "can_khac_xuat": "Can tuổi khắc can của thời hạn: {xh} phải chủ động, cố gắng thì được.",
+  "can_dong": "Can của thời hạn cùng hành với can tuổi: bình, dễ chao đảo khi gặp sao xấu.",
+  "can_sinh_xuat": "Can tuổi sinh cho can của thời hạn: dễ hao tiền, tốn sức, {xh} nên giữ gìn.",
+  "can_khac_nhap": "Can của thời hạn khắc can tuổi: nhiều trở ngại, {xh} nên thận trọng.",
+  "xung": "Chi năm xung với chi tuổi: dễ có thay đổi, va chạm.",
+  "thien_khac_dia_xung": "Can năm khắc can tuổi lại xung chi tuổi (thiên khắc địa xung): năm cần đặc biệt thận trọng.",
+  "pha": "Chi năm phá chi tuổi: dễ hao hụt, việc dở dang.",
+  "nap_am_xau": "Nạp âm của năm ({b}) không lợi cho nạp âm tuổi ({a}).",
+  "nap_am_tot": "Nạp âm của năm ({b}) hỗ trợ nạp âm tuổi ({a}).",
+  "tieu_han_phu": "Tiểu hạn chỉ làm tăng giảm phần nhỏ; đại vận mới quyết phần chính.",
+
+  "vong_menh_thai_tue": "Mệnh nằm trong nhóm {nhom} của tuổi: sách xem đây là chỗ đứng vững nhất, người có trách nhiệm, có tư cách; sao tốt xấu chỉ là lớp áo ngoài.",
+  "vong_menh_thien_khong": "Mệnh nằm trong nhóm {nhom}: {xh} khôn ngoan, nhìn xa, biết lùi khi cần; thành công thường đến sau thất bại.",
+  "vong_menh_tue_pha": "Mệnh nằm trong nhóm {nhom}: {xh} dễ có tâm trạng bất mãn, khó toại ý; nên giữ chính đạo để cái tốt của sao được trọn.",
+  "vong_menh_long_duc": "Mệnh nằm trong nhóm {nhom}: thế dễ chịu thua thiệt, {xh} hợp lấy đức độ, nhẫn nhịn làm chỗ dựa.",
+  "vong_than_thai_tue": "Thân nằm trong nhóm {nhom}: về sau {xh} có chỗ đứng vững, giữ được lý tưởng của mình.",
+  "vong_than_thien_khong": "Thân nằm trong nhóm {nhom}: về sau {xh} khôn ngoan, biết tránh tranh giành để giữ mình.",
+  "vong_than_tue_pha": "Thân nằm trong nhóm {nhom}: về sau {xh} dễ thấy bị gò ép, không được thi thố như ý.",
+  "vong_than_long_duc": "Thân nằm trong nhóm {nhom}: về sau {xh} thiên về sống đạo đức, nhẫn nhịn.",
+  "la_vong": "{noi} ở {chi} có Đà La (Thiên La Địa Võng): dễ bị gò bó, khó vùng vẫy; nhóm sao Tử Phủ Sát Phá Tham ngại thế này hơn nhóm Cơ Nguyệt Đồng Lương.",
+  "lien_chau": "Hóa Khoa, Hóa Quyền, Hóa Lộc nằm liền ở Phụ Mẫu, Mệnh, Huynh Đệ (Tam Hóa liên châu): được nhờ nền nếp gia đình, rất đẹp.",
+  "tam_hoa_menh": "Hóa Khoa, Hóa Quyền, Hóa Lộc hội đủ ở Mệnh, Tài Bạch, Quan Lộc: {xh} tự tạo dựng được thành quả cho mình."
+ }
+}

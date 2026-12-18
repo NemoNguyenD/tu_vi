@@ -8,6 +8,7 @@
 <meta property="og:title" content="Tử Vi · Lá số">
 <meta property="og:description" content="Lập lá số Tử Vi theo ngày giờ sinh, đọc luận giải bằng lời dễ hiểu.">
 <title>Tử Vi · Lá số</title>
+<script>try{var t=localStorage.getItem('tuvi-giao-dien');if(t==='sang')document.documentElement.dataset.theme='light';else if(t==='toi')document.documentElement.dataset.theme='dark';}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preload" href="data/laso-19012001.json" as="fetch" crossorigin>
@@ -16,10 +17,16 @@
 <body class="in-lg">
 <header class="top">
   <h1>Tử Vi · Lá số</h1>
+  <div class="seg theme-sw" role="radiogroup" aria-label="Giao diện sáng tối">
+    <button type="button" data-gd="auto" role="radio" aria-checked="true" title="Theo cài đặt của máy">Tự động</button>
+    <button type="button" data-gd="sang" role="radio" aria-checked="false">Sáng</button>
+    <button type="button" data-gd="toi" role="radio" aria-checked="false">Tối</button>
+  </div>
   <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
   <details class="cach-doc" id="cachDoc"><summary>Cách đọc lá số (cho người mới)</summary>
     <ol>
       <li>Nhập ngày giờ sinh (và họ tên nếu muốn) rồi bấm <b>Lập lá số</b>.</li>
+      <li>Phần <b>Vận hạn</b> cho biết từng giai đoạn 10 năm (đại vận), năm đang xem và từng tháng ở mức Thuận, Bình hay Khó, kèm lý do.</li>
       <li>Đọc phần <b>Luận giải chi tiết</b> bên dưới: mỗi cung nói về một mặt đời sống (ghi kèm, ví dụ Tài Bạch — tiền bạc); câu có <b>⚠</b> là điều cần lưu ý.</li>
       <li>Chạm vào <span class="gl-mau">chữ gạch chấm</span> để xem giải thích thuật ngữ. Chạm vào một ô trên lá số để xem sao và luận giải của cung đó.</li>
     </ol>
@@ -87,6 +94,11 @@
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </main>
 
+<section class="vh" id="vanHan" aria-label="Vận hạn">
+  <h2>Vận hạn</h2>
+  <div id="vhBody"><p class="empty">Đang tải…</p></div>
+</section>
+
 <section class="lgct" id="lgct" aria-label="Luận giải chi tiết">
   <h2>Luận giải chi tiết</h2>
   <button type="button" class="btn ghost lg-toggle" id="btnLg" aria-expanded="true">Ẩn luận giải</button>
@@ -102,6 +114,7 @@
 <script src="assets/am-lich.js" defer></script>
 <script src="assets/an-sao.js" defer></script>
 <script src="assets/sao-luu.js" defer></script>
+<script src="assets/van-han.js" defer></script>
 <script src="assets/luan-giai.js" defer></script>
 <script src="assets/thuat-ngu.js" defer></script>
 <script src="assets/app.js" defer></script>

@@ -2,10 +2,10 @@
    Áp lại đúng công thức an sao gốc (lasotuvi) với Can/Chi của năm xem:
    Lưu Thái Tuế, Lưu Tang Môn, Lưu Bạch Hổ (vòng Thái Tuế), Lưu Lộc Tồn, Lưu Kình Dương, Lưu Đà La,
    Lưu Thiên Mã, Lưu Thiên Khốc, Lưu Thiên Hư, Lưu Tứ Hóa (theo bảng Tứ Hóa cách A).
-   Tiểu hạn theo lasotuvi. Nguyệt hạn: từ cung tiểu hạn năm xem đếm nghịch đến tháng sinh, rồi đếm thuận
-   đến giờ sinh được tháng Giêng; đếm thuận theo tháng âm (khớp tuvi.vn 4/4 lá số, tracuutuvi 1/1);
-   tháng nhuận: 15 ngày đầu tính như tháng trước (cùng số), từ ngày 16 tính như tháng sau (đã chốt với người dùng).
-   Lưu nhật: từ cung nguyệt hạn là mùng 1, đếm thuận đến ngày âm. (Quy ước, chưa có nguồn đối chiếu.) */
+   Tiểu hạn theo lasotuvi. Nguyệt hạn theo Tử Vi Nghiệm Lý (Thiên Lương, tr.135): tháng Giêng luôn ở cung Dần,
+   tháng k ở cung Dần + (k−1); can tháng đổi theo can năm (đã chốt với người dùng 18/12/2026, thay cách đếm từ cung tiểu hạn).
+   Tháng nhuận: 15 ngày đầu tính như tháng trước (cùng số), từ ngày 16 tính như tháng sau (đã chốt với người dùng).
+   Không tính lưu nhật (sách không bàn, chưa có nguồn). */
 (function (g) {
   'use strict';
   var isNode = typeof module !== 'undefined' && module.exports;
@@ -31,7 +31,7 @@
       if (tuoi >= h.daivan && tuoi < h.daivan + 10) daiHan = h.id;
       if (h.tieuhan === CHI[chiX]) tieuHan = h.id;
     });
-    var thangGieng = dc(tieuHan, -(chart.lunar_month - 1), chart.gio_chi - 1);
+    var thangGieng = 3; // cung Dần
     var locTon = AS.CAN_LOCTON[canX];
     var luu = [
       ['L.Thái Tuế', chiX, 'Thái Tuế'], ['L.Tang Môn', dc(chiX, 2), 'Tang Môn'], ['L.Bạch Hổ', dc(chiX, 8), 'Bạch Hổ'],
@@ -50,13 +50,13 @@
   function hanNgay(chart, d, m, y) {
     var l = AL.solar2lunar(d, m, y, 7), n = hanNam(chart, l.y);
     var thangHan = l.leap && l.d > 15 ? (l.m % 12) + 1 : l.m;
-    var nguyetHan = dc(n.thang_gieng, thangHan - 1), luuNhat = dc(nguyetHan, l.d - 1);
+    var nguyetHan = dc(n.thang_gieng, thangHan - 1);
     var cung = function (id) { return id ? { id: id, chi: CHI[id], palace: chart.houses[CHI[id]].palace } : null; };
     return {
       ngay_duong: d + '/' + m + '/' + y,
       ngay_am: l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + '/' + l.y,
       nam_xem: n.nam_xem, tuoi_mu: n.tuoi_mu, thang_han: thangHan, am: l,
-      dai_han: cung(n.dai_han), tieu_han: cung(n.tieu_han), nguyet_han: cung(nguyetHan), luu_nhat: cung(luuNhat),
+      dai_han: cung(n.dai_han), tieu_han: cung(n.tieu_han), nguyet_han: cung(nguyetHan),
       sao_luu: n.sao_luu.map(function (x) { return { name: x.name, cung: cung(x.pos) }; })
     };
   }

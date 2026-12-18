@@ -11,7 +11,7 @@
   var HOA_ORDER = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
   var MAU_HOURS = [0, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, 23];
 
-  var charts = null, notes = null, custom = null, kho = null;
+  var charts = null, notes = null, custom = null, kho = null, khoVH = null;
   var st = { mode: 'mau', gio: 1, hoa: 'A', cung: 0, inp: null, view: 'gon', nx: 0 };
   var engCache = { key: '', ch: null };
   var form = { lich: 'duong', gt: 'nam' };
@@ -189,7 +189,6 @@
   function renderFull() {
     var ch = engChart(), AS = window.AnSao, sel = st.cung;
     var yx = +$('namXem').value, han = window.SaoLuu.hanNam(ch, yx), hm = hoaMap(ch);
-    var thang = {}; for (var k = 1; k <= 12; k++) thang[mod12(han.thang_gieng + k - 1)] = k;
     var tp = {}; if (sel) { tp[mod12(sel + 6)] = 1; tp[mod12(sel + 4)] = 1; tp[mod12(sel + 8)] = 1; }
     var html = '';
     for (var id = 1; id <= 12; id++) {
@@ -204,7 +203,7 @@
       html += '<button type="button" class="' + cls + '" data-c="' + id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + '">' +
         '<span class="fh"><span class="fcc">' + esc(h.can) + ' ' + CHI[id] + '<br><i>' + esc(h.hanh) + '</i></span>' +
         '<span class="fp">' + esc(h.palace.toUpperCase()) + (h.is_than ? ' <small>&lt;THÂN&gt;</small>' : '') + '<i class="fp-y">' + esc(NGAN[h.palace] || '') + '</i></span>' +
-        '<span class="fd">' + h.daivan + '<br><i>Th.' + thang[id] + '</i></span></span>' +
+        '<span class="fd">' + h.daivan + '</span></span>' +
         '<span class="fm">' + (mains.length ? mains.map(function (s) { return '<span class="' + hClass(s.name) + '">' + esc(s.name.toUpperCase()) + (s.brightness ? ' (' + esc(s.brightness) + ')' : '') + '</span>'; }).join('') : '<span class="vcd">Vô chính diệu</span>') + '</span>' +
         '<span class="fs"><span class="ft">' + col(false) + '</span><span class="fx">' + col(true) + '</span></span>' +
         '<span class="fb"><span>TH.' + esc(h.tieuhan) + '</span><b>' + (trang ? esc(trang.name) : '') + '</b><span></span></span>' +
@@ -241,7 +240,7 @@
     $('legend').hidden = false;
     $('legend').className = 'legend';
     $('legend').innerHTML = '<span><b class="hh">M</b>: Miếu <b class="hh">V</b>: Vượng <b class="hh">Đ</b>: Đắc <b class="hh">B</b>: Bình <b class="hh">H</b>: Hãm</span>' +
-      '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH.: cung tiểu hạn năm xem · Th.: tháng hạn năm xem (tháng âm) · Số góc phải: tuổi bắt đầu đại hạn</span>';
+      '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH.: cung tiểu hạn năm xem · Số góc phải: tuổi bắt đầu đại hạn</span>';
   }
 
 
@@ -273,9 +272,46 @@
     };
     html += '<nav class="lg-nav" aria-label="Đi tới cung">' + r.phan1.map(function (p, i) { return '<a href="#lgc' + i + '">' + esc(p.cung) + ' <small>' + esc(NGAN[p.cung] || '') + '</small></a>'; }).join('') + '<a href="#lgp2">Theo chủ đề</a></nav>';
     html += '<h3 class="lg-part">Phần 1 · Luận 12 cung</h3>';
+    var cc = khoVH && window.VanHan ? window.VanHan.cachCuc(engChart()).map(function (x) { return '<li>' + TN.gan(esc(window.VanHan.loi(khoVH, x, engChart()))) + '</li>'; }).join('') : '';
+    if (cc) html += '<div class="cach-cuc"><h4>Cách cục (theo Tử Vi Nghiệm Lý)</h4><ul>' + cc + '</ul></div>';
     r.phan1.forEach(function (p, i) { html += khoi((i + 1) + '. Cung ' + esc(p.cung) + (TN.CUNG[p.cung] ? ' — ' + esc(TN.CUNG[p.cung]) : '') + ' <small>(' + esc(p.chi) + ')</small>', p.muc, 'lgc' + i); });
     html += '<h3 class="lg-part" id="lgp2">Phần 2 · Theo chủ đề</h3>';
     r.phan2.forEach(function (p, i) { html += khoi((i + 1) + '. ' + esc(p.chu_de), p.muc, 'lgt' + i); });
+    box.innerHTML = html;
+    var sp = box.querySelector('.dv-strip'), on = box.querySelector('.dv.sel') || box.querySelector('.dv.cur');
+    if (sp && on && sp.scrollWidth > sp.clientWidth) sp.scrollLeft = Math.max(0, on.offsetLeft - sp.offsetLeft - sp.clientWidth / 2 + on.offsetWidth / 2);
+  }
+
+  /* ---------- vận hạn (Tử Vi Nghiệm Lý) ---------- */
+  function mucHtml(muc, nhan) { return '<span class="muc m' + muc + '"><i aria-hidden="true"></i>' + esc(nhan) + '</span>'; }
+  function lyDo(list, ch) { return '<ul class="vh-ly">' + list.map(function (x) { return '<li>' + TN.gan(esc(window.VanHan.loi(khoVH, x, ch))) + '</li>'; }).join('') + '</ul>'; }
+  function renderVanHan() {
+    var box = $('vhBody'), VH = window.VanHan;
+    if (!box) return;
+    if (!khoVH || !VH) { box.innerHTML = '<p class="empty">Đang tải…</p>'; return; }
+    var ch = engChart(), yx = +$('namXem').value || namXemHienTai(), tuoi = yx - ch.lunar_year + 1;
+    var ds = VH.cacDaiVan(ch).filter(function (d) { return d.tu <= 100; }), cur = ds.filter(function (d) { return tuoi >= d.tu && tuoi <= d.den; })[0];
+    var chon = ds.filter(function (d) { return d.id === st.dv; })[0] || cur || ds[0];
+    var html = '<h3 class="vh-h">Các đại vận trong đời <small>(mỗi đoạn 10 năm; bấm để xem)</small></h3>';
+    html += '<div class="dv-strip" role="list">' + ds.map(function (d) {
+      var lab = 'Từ ' + d.tu + ' đến ' + d.den + ' tuổi, cung ' + d.cung + ' (' + d.chi + '), mức ' + d.nhan + (d === cur ? ', đang ở đại vận này' : '');
+      return '<button type="button" role="listitem" class="dv m' + d.muc + (d === cur ? ' cur' : '') + (d === chon ? ' sel' : '') + '" data-dv="' + d.id + '" aria-label="' + esc(lab) + '" aria-pressed="' + (d === chon) + '" title="' + esc(lab) + '">' +
+        '<span class="dv-bar"></span><span class="dv-t">' + d.tu + '–' + d.den + '</span><span class="dv-c">' + esc(d.cung) + '</span><span class="dv-m">' + esc(d.nhan) + '</span>' +
+        (d === cur ? '<span class="dv-now">▲ hiện tại</span>' : '') + '</button>';
+    }).join('') + '</div>';
+    html += '<details class="vh-bang"><summary>Xem dạng bảng</summary><table><tr><th>Tuổi</th><th>Cung</th><th>Mức</th></tr>' + ds.map(function (d) {
+      return '<tr><td>' + d.tu + '–' + d.den + '</td><td>' + esc(d.cung) + ' (' + esc(d.chi) + ')</td><td>' + esc(d.nhan) + '</td></tr>'; }).join('') + '</table></details>';
+    html += '<div class="vh-cards">';
+    html += '<article class="vh-card"><h4>Đại vận ' + chon.tu + '–' + chon.den + ' tuổi · cung ' + esc(chon.cung) + ' (' + esc(chon.chi) + ') ' + mucHtml(chon.muc, chon.nhan) + '</h4>' + lyDo(chon.ly_do, ch) + '</article>';
+    var th = VH.tieuHan(ch, yx);
+    html += '<article class="vh-card"><h4>Năm ' + esc(th.nam) + ' (' + yx + ') · ' + th.tuoi_mu + ' tuổi' + (th.cung ? ' · tiểu hạn ở cung ' + esc(th.cung) + ' (' + esc(th.cung_chi) + ')' : '') + ' ' + mucHtml(th.muc, th.nhan) + '</h4>' +
+      lyDo(th.ly_do, ch) + '<p class="hint">' + esc(VH.loi(khoVH, { ma: 'tieu_han_phu' }, ch)) + '</p></article>';
+    html += '</div>';
+    html += '<h3 class="vh-h">12 tháng năm ' + esc(th.nam) + ' <small>(tháng âm; tháng Giêng luôn ở cung Dần)</small></h3>';
+    html += '<div class="vh-thang"><table><thead><tr><th>Tháng</th><th>Can chi</th><th>Cung</th><th>Chính tinh</th><th>Mức</th></tr></thead><tbody>' + VH.cacThang(ch, yx).map(function (t) {
+      return '<tr title="' + esc(VH.loi(khoVH, t.ly_do[0], ch)) + '"><td>' + t.thang + '</td><td>' + esc(t.can_chi) + '</td><td>' + esc(t.cung) + '</td><td>' + (t.sao.length ? esc(t.sao.join(', ')) : 'Vô chính diệu') + '</td><td>' + mucHtml(t.muc, t.nhan) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+    html += '<p class="hint">Mức tháng chỉ so can của tháng với can tuổi. ' + esc(khoVH.nguon) + '</p>';
     box.innerHTML = html;
   }
 
@@ -285,7 +321,7 @@
     $('legend').innerHTML = '<span>Độ sáng chính tinh: <b class="g">M</b> Miếu · <b class="g">V</b> Vượng · <b>Đ</b> Đắc · <b>B</b> Bình · <b class="x">H</b> Hãm</span>' +
       '<span>Số góc phải: tuổi bắt đầu đại hạn · Ô viền vàng: cung đang xem · Ô nền kem: tam phương tứ chính của cung đó · Vô chính diệu: cung không có chính tinh</span>';
   }
-  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); legendGon(); } renderDetail(); renderLuanGiai(); }
+  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); legendGon(); } renderDetail(); renderVanHan(); renderLuanGiai(); }
 
   /* ---------- form ---------- */
   function initForm() {
@@ -394,8 +430,24 @@
     render();
     return load('data/luan-giai-19012001.json');
   }).then(function (n) { notes = n.notes; renderDetail(); return load('data/luan-giai/van-mau-web.json'); })
-    .then(function (k) { kho = k; renderLuanGiai(); renderDetail(); })
+    .then(function (k) { kho = k; renderLuanGiai(); renderDetail(); return load('data/luan-giai/van-han.json'); })
+    .then(function (k) { khoVH = k; renderVanHan(); renderLuanGiai(); })
     .catch(function (err) { $('board').innerHTML = '<p class="err">Không tải được dữ liệu: ' + esc(err.message) + '</p>'; });
+
+  $('vhBody').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dv]'); if (!b) return;
+    st.dv = +b.dataset.dv; st.cung = st.dv; render();
+  });
+
+  /* ---------- giao diện sáng/tối: Tự động theo máy, hoặc chọn tay (nhớ trong trình duyệt này) ---------- */
+  function giaoDien(gd, luu) {
+    var r = document.documentElement;
+    if (gd === 'sang') r.dataset.theme = 'light'; else if (gd === 'toi') r.dataset.theme = 'dark'; else delete r.dataset.theme;
+    document.querySelectorAll('[data-gd]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.gd === gd)); });
+    if (luu) try { if (gd === 'auto') localStorage.removeItem('tuvi-giao-dien'); else localStorage.setItem('tuvi-giao-dien', gd); } catch (e) { }
+  }
+  (function () { var gd = 'auto'; try { gd = localStorage.getItem('tuvi-giao-dien') || 'auto'; } catch (e) { } giaoDien(gd, false); })();
+  document.querySelectorAll('[data-gd]').forEach(function (b) { b.addEventListener('click', function () { giaoDien(b.dataset.gd, true); }); });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 })();

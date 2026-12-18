@@ -25,10 +25,11 @@ for (let y = 1900; y <= 2100; y++) for (let m = 1; m <= 12; m++) for (const d of
 }
 console.log(`2. Âm lịch: ${tv.du_lieu.length} ngày so tuvi.vn + 7236 ngày đổi qua lại; tổng khớp tới giờ ${pass}, lệch ${fail}`);
 
-// 3. Nguyệt hạn khớp tuvi.vn
+// 3. Nguyệt hạn theo Tử Vi Nghiệm Lý (tr.135): tháng Giêng luôn ở Dần, tháng k ở Dần + k − 1 (bỏ cách đếm theo tuvi.vn từ 18/12/2026)
 tv.nguyet_han_2026.du_lieu.forEach(x => {
   const c = AS.lapLaSo({ d: x.duong[0], m: x.duong[1], y: x.duong[2], h: x.gio, mi: 0, nam: x.nam });
-  log(SL.hanNgay(c, 18, 2, 2026, x.gio).nguyet_han.chi === x.thang_gieng, `nguyệt hạn ${x.duong.join('/')}`);
+  log(SL.hanNgay(c, 18, 2, 2026, x.gio).nguyet_han.chi === 'Dần', `nguyệt hạn tháng Giêng tại Dần ${x.duong.join('/')}`);
+  log(SL.hanNgay(c, 18, 6, 2026, x.gio).nguyet_han.chi === 'Ngọ', `nguyệt hạn tháng 5 âm tại Ngọ ${x.duong.join('/')}`);
 });
 
 // 4. Bất biến: 14 chính tinh, 109 sao, 1 Mệnh, 1 Thân trên nhiều lá số
@@ -46,7 +47,7 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   const canCung = { 'Tỵ': 'Quý -Hỏa', 'Ngọ': 'Giáp +Hỏa', 'Mùi': 'Ất -Thổ', 'Thân': 'Bính +Kim', 'Dậu': 'Đinh -Kim', 'Tuất': 'Mậu +Thổ', 'Hợi': 'Kỷ -Thủy', 'Tý': 'Canh +Thủy', 'Sửu': 'Tân -Thổ', 'Dần': 'Canh +Mộc', 'Mão': 'Tân -Mộc', 'Thìn': 'Nhâm +Thổ' };
   Object.keys(canCung).forEach(k => log(c.houses[k].can + ' ' + c.houses[k].hanh === canCung[k], 'can/hành cung ' + k));
   const n = SL.hanNam(c, 2027);
-  log(n.nam_xem === 'Đinh Mùi' && n.tuoi_mu === 27 && AS.CHI[n.thang_gieng] === 'Thân', 'năm xem, tuổi, tháng Giêng tại Thân');
+  log(n.nam_xem === 'Đinh Mùi' && n.tuoi_mu === 27 && AS.CHI[n.thang_gieng] === 'Dần', 'năm xem, tuổi, tháng Giêng tại Dần');
   const luu = { 'L.Thái Tuế': 'Mùi', 'L.Tang Môn': 'Dậu', 'L.Bạch Hổ': 'Mão', 'L.Lộc Tồn': 'Ngọ', 'L.Kình Dương': 'Mùi', 'L.Thiên Mã': 'Tỵ', 'L.Thiên Khốc': 'Hợi', 'L.Thiên Hư': 'Sửu' };
   n.sao_luu.forEach(x => { const k = x.name.replace(/ \(.*\)$/, ''); if (luu[k]) log(AS.CHI[x.pos] === luu[k], 'sao lưu ' + k); });
   const hoa = { 'L.Hóa Lộc': 'Tý', 'L.Hóa Quyền': 'Tý', 'L.Hóa Khoa': 'Thìn', 'L.Hóa Kỵ': 'Dần' };

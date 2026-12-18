@@ -26,6 +26,19 @@ Web lập lá số Tử Vi theo ngày giờ sinh và đọc luận giải bằng
 4. Đường link tự ghi giờ, cung và cách Tứ Hóa đang xem — gửi link là người nhận mở đúng lá số đó.
 5. Trên điện thoại có thể chọn **Thêm vào màn hình chính** để mở như ứng dụng, dùng được cả khi không có mạng.
 
+## Giao diện sáng/tối
+
+- Nút **Tự động / Sáng / Tối** ở đầu trang. Tự động theo cài đặt của máy; lựa chọn được nhớ trong trình duyệt (localStorage), không gửi đi đâu. Bản in luôn nền sáng.
+
+## Vận hạn (theo Tử Vi Nghiệm Lý – Thiên Lương)
+
+- **Các đại vận trong đời**: dải các đoạn 10 năm, mỗi đoạn ghi tuổi, cung và mức Thuận / Bình / Khó (màu chỉ hỗ trợ, luôn có chữ); bấm một đoạn để xem lý do. Có "Xem dạng bảng".
+- **Đại vận**: thiên thời (hành tam hợp cung hạn so với tam hợp tuổi), nhân hòa (chính tinh cùng nhóm với Mệnh; gặp Không Kiếp hoặc từ 2 sát tinh thì hạ bậc), địa lợi (chỉ ghi chú).
+- **Năm xem (tiểu hạn)**: so can năm với can tuổi; cảnh báo năm xung, năm phá, thiên khắc địa xung; so nạp âm. Đại vận quyết phần chính.
+- **12 tháng**: tháng Giêng luôn ở cung Dần, can tháng theo can năm; mức so can tháng với can tuổi.
+- **Cách cục** (đầu phần luận giải): Mệnh/Thân trong vòng Thái Tuế, Thiên La Địa Võng (Thìn/Tuất có Đà La), Tam Hóa liên châu.
+- Không hiện tỷ lệ %. Không luận theo ngày.
+
 ## Luận giải chi tiết
 
 - Ghép tự động từ kho `data/luan-giai/van-mau.json` (web tải bản gọn `van-mau-web.json`, sinh bằng `node bot-gas/build.js` sau mỗi lần sửa kho): lời thường, xưng anh/chị theo giới tính trên lá số; mỗi mục gồm câu chung và các câu có điều kiện (gặp sao, độ sáng, vị trí, can/chi năm sinh) — chỉ hiện câu đúng với lá số đang xem. Kiểm tra: `node tests/kiem-tra-van-moi.js`.
@@ -57,7 +70,8 @@ Web lập lá số Tử Vi theo ngày giờ sinh và đọc luận giải bằng
 | `assets/am-lich.js` | Đổi dương ↔ âm lịch |
 | `assets/an-sao.js` | An sao lá số |
 | `assets/thuat-ngu.js` | Giải thích thuật ngữ cho người mới (chạm chữ gạch chấm) và nghĩa đời thường của 12 cung |
-| `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (web + bot) |
+| `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (web + bot); nguyệt hạn: tháng Giêng ở Dần |
+| `assets/van-han.js` | Đánh giá đại vận, tiểu hạn, 12 tháng, cách cục theo Tử Vi Nghiệm Lý (web + bot); câu chữ ở `data/luan-giai/van-han.json`; test: `node tests/kiem-tra-van-han.js` |
 | `bot-gas/` | Bot Telegram trên Google Apps Script + Google Sheet |
 | `tests/kiem-tra.js` | Kiểm tra tự động: `node tests/kiem-tra.js` |
 | `data/laso-19012001.json` | Dữ liệu 13 lá số |
@@ -74,7 +88,8 @@ Web lập lá số Tử Vi theo ngày giờ sinh và đọc luận giải bằng
 - Chạy trên **Google Apps Script**, danh sách đăng ký lưu trong **Google Sheet** riêng của chủ bot (web không lưu gì của người xem).
 - Hướng dẫn triển khai từng bước: [`bot-gas/HUONG-DAN-TRIEN-KHAI.md`](bot-gas/HUONG-DAN-TRIEN-KHAI.md).
 - Code dán vào Apps Script: `bot-gas/dist/Code.gs` + `bot-gas/dist/appsscript.json` (tự sinh: `node bot-gas/build.js`). Test giả lập: `node bot-gas/test/kiem-tra-gas.js`.
-- Bot đọc lời giải từ `data/luan-giai/van-mau-bot.json` trên web (sinh cùng lúc với Code.gs; upload cùng `van-mau.json` khi đổi dữ liệu).
+- Bản tin bot dùng phần vận hạn (`assets/van-han.js` + `data/luan-giai/van-han.json`, nhúng sẵn vào Code.gs khi build): bản tin tháng có đại vận, năm, tháng kèm lý do; bản tin tuần là nhắc ngắn. Đổi 2 file này thì build lại và dán Code.gs mới.
+- `data/luan-giai/van-mau-bot.json` vẫn được sinh nhưng bot hiện không dùng.
 - Lệnh: `/dangky`, `/tuannay`, `/thangnay`, `/laso`, `/ds`, `/huy`, `/help`.
 - Bản tin tuần tối Chủ nhật, bản tin tháng tối hôm trước mùng 1 âm (trigger hằng ngày, khung 19h–20h).
 

@@ -4,13 +4,14 @@
      TELEGRAM_BOT_TOKEN · WEBHOOK_KEY (chuỗi tự đặt, chỉ chữ/số/_-) · WEB_APP_URL (link /exec sau khi Deploy)
      WEB_URL (tuỳ chọn, mặc định https://nemonguyend.github.io/tu_vi/)
    Dữ liệu: tab DangKy (danh sách đăng ký, xem/sửa tay được), tab NhatKy (lỗi). Phiên đăng ký bằng nút: CacheService (1 giờ).
-   Lời giải: chỉ ghép văn mẫu đã duyệt (data/luan-giai/van-mau-bot.json trên web); không có lời bình do máy viết. */
+   Bản tin: vận hạn theo Tử Vi Nghiệm Lý (assets/van-han.js + data/luan-giai/van-han.json, nhúng sẵn khi build):
+   đại vận, tiểu hạn năm, tháng âm (tháng Giêng luôn ở Dần). Câu chữ lấy từ kho đã duyệt; không có lời bình do máy viết. */
 var GOC = (typeof globalThis !== 'undefined') ? globalThis : this;
-const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai;
+const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai, VH = GOC.VanHan, KVH = GOC.KHO_VAN_HAN;
 const CHI = AS.CHI;
 const WEB_MAC_DINH = 'https://nemonguyend.github.io/tu_vi/';
 const pad = n => (n < 10 ? '0' : '') + n;
-const CUOI = 'Lời giải là luận lá số gốc cho cung hạn đi qua (văn mẫu + sách), không phải lời đoán riêng cho tuần/tháng.';
+const CUOI = 'Theo Tử Vi Nghiệm Lý (Thiên Lương): đại vận quyết phần chính, năm và tháng chỉ tăng giảm phần nhỏ. Chỉ để tham khảo, không phải dự báo chắc chắn.';
 const CAP_NHAT = ['message', 'callback_query'];
 
 function getEnv() {
@@ -106,17 +107,6 @@ function docWz(env, chat, uid) { const v = CacheService.getScriptCache().get(kho
 function ghiWz(env, chat, uid, st) { CacheService.getScriptCache().put(khoaWz(chat, uid), JSON.stringify(st), 3600); }
 function xoaWz(env, chat, uid) { CacheService.getScriptCache().remove(khoaWz(chat, uid)); }
 
-/* Kho luận giải gọn: tải từ web mỗi lần chạy (giữ trong bộ nhớ của lần chạy đó) */
-let KHO = null;
-function kho(env) {
-  if (KHO) return KHO;
-  try {
-    const r = UrlFetchApp.fetch(env.WEB_URL + 'data/luan-giai/van-mau-bot.json', { muteHttpExceptions: true });
-    if (r.getResponseCode() === 200) KHO = JSON.parse(r.getContentText());
-  } catch (e) { ghiLoi('tải kho luận giải', e); }
-  return KHO || { muc: [] };
-}
-
 /* ================= ngày giờ, lá số, bản tin ================= */
 function nowVN(t) {
   const v = new Date((t ? new Date(t) : new Date()).getTime() + 7 * 3600e3);
@@ -135,37 +125,39 @@ function link(env, r) {
 }
 function cungTxt(c) { return c ? `${c.palace} (${c.chi})` : '—'; }
 
-function loiGiaiCung(lg, nhan, c, chiTiet) {
-  const p = lg.phan1.find(x => x.cung === c.palace);
-  const out = [`📖 ${nhan} ở ${cungTxt(c)} – luận lá số gốc:`];
-  if (!p || !p.muc.length) { out.push('• Sách chưa có mục cho cung này.'); return out; }
-  p.muc.forEach(m => {
-    out.push('• ' + (m.muon ? '[' + m.muon + '] ' : '') + (m.van || m.van_mau) + (m.van_can ? ' ' + m.van_can : ''));
-    if (!chiTiet || !m.trich) return;
-    const q = m.trich;
-    out.push(`  “${q.t}” — ${q.n}`);
-  });
-  return out;
-}
-function khoiNguoi(r, jdA, jdB, chiTiet, kh) {
-  const chart = AS.lapLaSo(inpOf(r));
-  const o0 = jd2(jdA), first = SL.hanNgay(chart, o0.d, o0.m, o0.y, r.h);
-  const lines = [`👤 ${moTa(r)}`, `Đại hạn: ${cungTxt(first.dai_han)} · Tiểu hạn: ${cungTxt(first.tieu_han)}`];
-  let last = null; const nh = [];
+const DAU = ['🔻', '▫️', '🔹']; // Khó, Bình, Thuận (kèm chữ, không chỉ dựa vào ký hiệu)
+const mucTxt = x => `${DAU[x.muc]} ${x.nhan}`;
+const loiVH = (x, chart) => VH.loi(KVH, x, chart);
+/* Các tháng âm (năm, tháng hạn) mà khoảng ngày jdA..jdB đi qua; tháng nhuận: 15 ngày đầu như tháng trước, từ ngày 16 như tháng sau */
+function cacThangHan(chart, jdA, jdB) {
+  const ds = [];
   for (let jd = jdA; jd <= jdB; jd++) {
-    const o = jd2(jd), h = SL.hanNgay(chart, o.d, o.m, o.y, r.h);
-    const key = h.nguyet_han.id + '|' + h.nam_xem;
-    if (key !== last) { nh.push({ from: o, h }); last = key; }
+    const o = jd2(jd), h = SL.hanNgay(chart, o.d, o.m, o.y), key = h.am.y + '|' + h.thang_han;
+    if (!ds.length || ds[ds.length - 1].key !== key) ds.push({ key, from: o, nam: h.am.y, t: h.thang_han });
   }
-  if (nh.length === 1) lines.push(`Nguyệt hạn: ${cungTxt(nh[0].h.nguyet_han)}`);
-  else nh.forEach(x => lines.push(`Nguyệt hạn từ ${pad(x.from.d)}/${pad(x.from.m)}: ${cungTxt(x.h.nguyet_han)}${x.h.nam_xem !== first.nam_xem ? ' (năm ' + x.h.nam_xem + ')' : ''}`));
-  const years = [];
-  nh.forEach(x => { if (!years.find(y => y.nam === x.h.nam_xem)) years.push({ nam: x.h.nam_xem, h: x.h }); });
-  const lg = LG.ghep(chart, kh, false), daIn = {};
-  nh.forEach(x => { const c = x.h.nguyet_han; if (daIn[c.palace]) return; daIn[c.palace] = 1; lines.push(...loiGiaiCung(lg, 'Nguyệt hạn', c, chiTiet)); });
-  if (chiTiet) years.forEach(y => {
-    const c = y.h.tieu_han; if (daIn['t' + c.palace]) return; daIn['t' + c.palace] = 1;
-    lines.push(...loiGiaiCung(lg, 'Tiểu hạn' + (years.length > 1 ? ' năm ' + y.nam : ''), c, chiTiet));
+  return ds;
+}
+function khoiNguoi(r, kieu, jdA, jdB, chiTiet) {
+  const chart = AS.lapLaSo(inpOf(r));
+  const ds = cacThangHan(chart, jdA, jdB), th = VH.tieuHan(chart, ds[0].nam), dv = th.dai_van;
+  const lines = [`👤 ${moTa(r)}`];
+  const thangLine = x => { const t = VH.thang(chart, x.nam, x.t); return { t, s: `Tháng ${t.thang} (${t.can_chi}) · cung ${t.cung}: ${mucTxt(t)}` }; };
+  if (kieu === 'tuan') { // nhắc ngắn, tối đa 3 dòng
+    lines.push(ds.map((x, i) => (ds.length > 1 ? `Từ ${pad(x.from.d)}/${pad(x.from.m)}: ` : 'Tuần này thuộc ') + thangLine(x).s).join('\n'));
+    lines.push(dv ? `Đại vận ${dv.tu}–${dv.den} tuổi (cung ${dv.cung}): ${mucTxt(dv)} · Năm ${th.nam}: ${mucTxt(th)}` : `Năm ${th.nam}: ${mucTxt(th)}`);
+    return lines.join('\n');
+  }
+  lines.push(dv ? `Đại vận ${dv.tu}–${dv.den} tuổi · cung ${dv.cung} (${dv.chi}): ${mucTxt(dv)}` : 'Chưa vào đại vận đầu tiên.');
+  if (dv && chiTiet) dv.ly_do.forEach(x => lines.push('• ' + loiVH(x, chart)));
+  lines.push(`Năm ${th.nam} · ${th.tuoi_mu} tuổi${th.cung ? ' · tiểu hạn cung ' + th.cung + ' (' + th.cung_chi + ')' : ''}: ${mucTxt(th)}`);
+  if (chiTiet) th.ly_do.forEach(x => lines.push('• ' + loiVH(x, chart)));
+  const daNam = {};
+  ds.forEach(x => {
+    if (x.nam !== ds[0].nam && !daNam[x.nam]) { daNam[x.nam] = 1; const t2 = VH.tieuHan(chart, x.nam); lines.push(`Năm ${t2.nam}: ${mucTxt(t2)}`); }
+    const { t, s } = thangLine(x);
+    lines.push((ds.length > 1 ? `Từ ${pad(x.from.d)}/${pad(x.from.m)} – ` : '') + s);
+    lines.push('• ' + loiVH(t.ly_do[0], chart));
+    lines.push('• Chính tinh cung tháng: ' + (t.sao.length ? t.sao.join(', ') : 'vô chính diệu'));
   });
   return lines.join('\n');
 }
@@ -184,9 +176,9 @@ function tieuDe(kieu, a, b) {
   if (l.leap) s += `\n(Tháng nhuận: 15 ngày đầu tính hạn như tháng ${l.m}, từ ngày 16 như tháng ${l.m % 12 + 1})`;
   return s;
 }
-function banTinMot(r, kieu, a, b, chiTiet, kh, coTieuDe) {
+function banTinMot(r, kieu, a, b, chiTiet, coTieuDe) {
   let body;
-  try { body = khoiNguoi(r, a, b, chiTiet, kh); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
+  try { body = khoiNguoi(r, kieu, a, b, chiTiet); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
   return (coTieuDe ? tieuDe(kieu, a, b) + '\n\n' : '') + body + '\n\n' + CUOI;
 }
 
@@ -338,7 +330,7 @@ function xuLyLenh(env, msg) {
 }
 function guiBanTinRieng(env, chat, r, kieu, replyTo) {
   const now = nowVN(), [a, b] = kieu === 'tuan' ? tuanNay(now) : thangAmChua(now.jd);
-  return send(env, chat, banTinMot(r, kieu, a, b, true, kho(env), true), { replyTo });
+  return send(env, chat, banTinMot(r, kieu, a, b, true, true), { replyTo });
 }
 
 /* Tin trả lời vào tin hỏi của bot (ngày sinh / tên) */
@@ -420,7 +412,7 @@ function chayBanTin(env, t, ep, opt) {
     }
     hd = { ngay: hom, q };
   }
-  const kh = hd.q.length ? kho(env) : null, ds = hd.q.length ? docDS(env) : [], nghi = opt.nghi == null ? NGHI_MS : opt.nghi;
+  const ds = hd.q.length ? docDS(env) : [], nghi = opt.nghi == null ? NGHI_MS : opt.nghi;
   let truoc = null;
   while (hd.q.length) {
     if (Date.now() - batDau > (opt.gioiHan || GIOI_HAN_MS)) break;
@@ -430,7 +422,7 @@ function chayBanTin(env, t, ep, opt) {
       if (it.tieu_de) send(env, it.chat, tieuDe(it.kieu, it.a, it.b));
       else {
         const r = ds.find(x => x.chat_id === it.chat && x.user_id === it.user);
-        if (r) send(env, it.chat, banTinMot(r, it.kieu, it.a, it.b, false, kh, false));
+        if (r) send(env, it.chat, banTinMot(r, it.kieu, it.a, it.b, false, false));
       }
       truoc = it.chat;
     } catch (e) { ghiLoi('gửi bản tin ' + it.chat, e); }
@@ -509,8 +501,7 @@ function caiDat() {
   xoaTrigger('banTinHangNgay');
   ScriptApp.newTrigger('banTinHangNgay').timeBased().everyDays(1).atHour(19).create();
   out.push('✅ Đã hẹn bản tin: mỗi ngày trong khung 19h–20h (múi giờ ' + Session.getScriptTimeZone() + ')');
-  const kh = kho(env);
-  out.push(kh.muc.length ? '✅ Đọc được kho luận giải: ' + kh.muc.length + ' mục' : '⚠️ Chưa đọc được kho luận giải (kiểm tra WEB_URL và file data/luan-giai/van-mau-bot.json trên web)');
+  out.push(KVH && KVH.cau ? '✅ Kho câu vận hạn: ' + Object.keys(KVH.cau).length + ' câu (nhúng sẵn trong Code.gs)' : '⚠️ Thiếu kho câu vận hạn: chạy lại node bot-gas/build.js rồi dán Code.gs mới');
   const s = out.join('\n'); console.log(s); return s;
 }
 /* Dự phòng: nếu webhook báo lỗi/gửi trùng nhiều → bot tự hỏi tin mới mỗi phút (trả lời chậm tối đa ~1 phút) */

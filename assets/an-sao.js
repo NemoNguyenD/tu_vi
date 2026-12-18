@@ -275,6 +275,7 @@
     };
   }
 
-  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, NGU_HANH_SAO: NGU_HANH_SAO, SAO_XAU: SAO_XAU, HANH_TEN: HANH_TEN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa };
+  var api = { lapLaSo: lapLaSo, CHI: CHI, CAN: CAN, NGU_HANH_SAO: NGU_HANH_SAO, SAO_XAU: SAO_XAU, HANH_TEN: HANH_TEN, dc: dc, KHOI: KHOI, TU_HOA: TU_HOA, CAN_LOCTON: CAN_LOCTON, timThienMa: timThienMa, HANH_CUNG: HANH_CUNG,
+    napAm: function (can, chi) { var c = NAP_AM_FULL[chi][can]; return c ? { code: c, ten: BAN_MENH[c], hanh: HANH_TEN[c[0]] } : null; } };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.AnSao = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
