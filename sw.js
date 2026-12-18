@@ -1,5 +1,5 @@
 // Cache offline: mở lại tức thì, tự cập nhật khi đổi VERSION.
-var VERSION = 'tuvi-v9';
+var VERSION = 'tuvi-v12';
 var FILES = ['./', 'index.html', 'assets/app.css', 'assets/app.js', 'assets/am-lich.js', 'assets/an-sao.js', 'assets/sao-luu.js', 'assets/luan-giai.js', 'data/luan-giai/van-mau.json', 'assets/icon.svg', 'manifest.webmanifest',
   'data/laso-19012001.json', 'data/luan-giai-19012001.json'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });

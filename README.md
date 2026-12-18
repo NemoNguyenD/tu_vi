@@ -13,12 +13,12 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 - Chuyển **hai hệ Tứ Hóa năm Canh**:
   - Cách A: Thái Dương Lộc, Vũ Khúc Quyền, Thái Âm Khoa, Thiên Đồng Kỵ.
   - Cách B: Thái Dương Lộc, Vũ Khúc Quyền, Thiên Đồng Khoa, Thái Âm Kỵ.
-- Luận giải 156 mục (13 giờ × 12 cung), hiển thị nguyên văn kèm nguồn — chỉ có cho lá số nam 19/01/2001; ngày khác ghi "Chưa có dữ liệu".
+- Luận giải 156 mục (13 giờ × 12 cung) — chỉ có cho lá số nam 19/01/2001; ngày khác ghi "Chưa có dữ liệu".
 
 ## Cách dùng
 
 - **Bàn đầy đủ**: bấm "Bàn đầy đủ" để xem toàn bộ sao (màu theo ngũ hành), can chi từng cung, tháng hạn theo năm xem, sao lưu năm; trên điện thoại cuộn ngang/phóng to.
-- **In / Lưu PDF**: in 1 trang A4 dọc (không gồm luận giải); ô Họ tên chỉ dùng để in, không lưu.
+- **In / Lưu PDF**: lá số 1 trang A4 dọc, kèm luận giải nếu đang hiện; ô Họ tên chỉ dùng để in, không lưu.
 
 1. Mở **Lập lá số theo ngày giờ sinh**, nhập ngày, giờ, giới tính rồi bấm **Lập lá số**; hoặc **Xem 13 lá số mẫu** và chọn giờ sinh ở thanh giờ.
 2. Chạm vào một cung để xem đầy đủ sao và luận giải; các ô tô nhạt là tam phương tứ chính.
@@ -28,7 +28,9 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 
 ## Luận giải chi tiết
 
-- Ghép tự động từ kho `data/luan-giai/van-mau.json`: **[Văn mẫu]** diễn đạt lại ý sách, **[Trích]** nguyên văn kèm nguồn (chữ Hán: 紫微斗數全書, bản dịch do AI).
+- Ghép tự động từ kho `data/luan-giai/van-mau.json`: lời thường, xưng anh/chị theo giới tính trên lá số; mỗi mục gồm câu chung và các câu có điều kiện (gặp sao, độ sáng, vị trí, can/chi năm sinh) — chỉ hiện câu đúng với lá số đang xem. Kiểm tra: `node tests/kiem-tra-van-moi.js`.
+- Hiện sẵn toàn bộ 12 cung và 6 chủ đề, cuối mục ghi sách tham khảo.
+- Nút **Ẩn luận giải / Hiện luận giải**: đang hiện thì bản in có kèm luận giải, đang ẩn thì không in.
 - Chỉ mục đã duyệt mới hiện; thêm `&nhap=1` vào link để xem cả bản nháp.
 
 ## Ký hiệu
@@ -54,7 +56,7 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 | `assets/am-lich.js` | Đổi dương ↔ âm lịch |
 | `assets/an-sao.js` | An sao lá số |
 | `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (web + bot) |
-| `bot-cf/` | Bot Telegram trên Cloudflare Worker |
+| `bot-gas/` | Bot Telegram trên Google Apps Script + Google Sheet |
 | `tests/kiem-tra.js` | Kiểm tra tự động: `node tests/kiem-tra.js` |
 | `data/laso-19012001.json` | Dữ liệu 13 lá số |
 | `data/luan-giai-19012001.json` | 156 luận giải |
@@ -67,12 +69,12 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 
 ## Bot Telegram
 
-- Chạy trên **Cloudflare Worker** (`bot-cf/`): trả lời ngay, đăng ký bằng nút bấm, danh sách lưu trong Cloudflare KV (không công khai).
-- Code dán lên Cloudflare: `bot-cf/dist/worker.js` (tự sinh: `node bot-cf/build.js`). Test: `node bot-cf/test/kiem-tra-worker.mjs`.
-- Bot đọc lời giải từ `data/luan-giai/van-mau-bot.json` (sinh cùng lúc với worker.js; upload cùng `van-mau.json` khi đổi dữ liệu).
+- Chạy trên **Google Apps Script**, danh sách đăng ký lưu trong **Google Sheet** riêng của chủ bot (web không lưu gì của người xem).
+- Hướng dẫn triển khai từng bước: [`bot-gas/HUONG-DAN-TRIEN-KHAI.md`](bot-gas/HUONG-DAN-TRIEN-KHAI.md).
+- Code dán vào Apps Script: `bot-gas/dist/Code.gs` + `bot-gas/dist/appsscript.json` (tự sinh: `node bot-gas/build.js`). Test giả lập: `node bot-gas/test/kiem-tra-gas.js`.
+- Bot đọc lời giải từ `data/luan-giai/van-mau-bot.json` trên web (sinh cùng lúc với Code.gs; upload cùng `van-mau.json` khi đổi dữ liệu).
 - Lệnh: `/dangky`, `/tuannay`, `/thangnay`, `/laso`, `/ds`, `/huy`, `/help`.
-- Bản tin tuần 19h Chủ nhật, bản tin tháng 19h hôm trước mùng 1 âm (Cron Trigger `*/2 12 * * *`).
-- Bản cũ chạy bằng GitHub Actions (`bot/`, `.github/workflows/bot-*.yml`) đã ngừng dùng; tắt 2 workflow trong tab Actions.
+- Bản tin tuần tối Chủ nhật, bản tin tháng tối hôm trước mùng 1 âm (trigger hằng ngày, khung 19h–20h).
 
 ## Đang phát triển
 

@@ -166,7 +166,7 @@
     hoa.forEach(function (n) { (XAU[n] ? batLoi : thuan).push(n); });
     html += '<div class="grp tb"><p><b class="ok">Sao thuận:</b> ' + (thuan.length ? esc(thuan.join(', ')) : '—') + '</p>' +
       '<p><b class="ko">Sao bất lợi:</b> ' + (batLoi.length ? esc(batLoi.join(', ')) : '—') + '</p>' +
-      '<p class="src">Phân loại theo bảng loại sao của lasotuvi.</p></div>';
+      '</div>';
     html += '<div class="lg"><h3>Luận giải</h3>';
     var key = notesKey(ch);
     if (key && !notes) html += '<p class="empty">Đang tải luận giải…</p>';
@@ -174,8 +174,7 @@
       var n = key && notes[key] && notes[key][h.palace];
       if (!n) html += '<p class="empty">Chưa có dữ liệu.</p>';
       else {
-        html += '<p>' + esc(n.text) + '</p>' + (n.base ? '<p class="base">' + esc(n.base) + '</p>' : '') +
-          '<p class="src">Nguồn: repo tuvi-12-gio · ' + esc(n.source) + ' · ' + esc(n.kind) + '</p>';
+        html += '<p>' + esc(n.text) + '</p>' + (n.base ? '<p class="base">' + esc(n.base) + '</p>' : '');
       }
     }
     d.innerHTML = html + '</div>';
@@ -249,23 +248,15 @@
     var r = window.LuanGiai.ghep(engChart(), kho, st.nhap), html = '';
     if (st.nhap) html += '<p class="lg-draft">Đang xem cả bản nháp chưa duyệt.</p>';
     var doan = function (m) {
-      var t = '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p><span class="tag-vm">Văn mẫu</span> ' + (m.muon ? '<span class="tag-muon">' + esc(m.muon) + '</span> ' : '') + esc(m.van_mau) + (m.van_can ? ' ' + esc(m.van_can) : '') + (m.duyet ? '' : ' <span class="tag-draft">nháp</span>') + '</p>';
-      (m.trich || []).filter(function (q) { return q.duyet !== false || st.nhap; }).forEach(function (q) {
-        t += '<p class="lg-q' + (q.nhom === 'B' ? ' b' : '') + '"><span class="tag-tr">Trích</span> ' + esc(q.nguyen_van) + (q.duyet === false ? ' <span class="tag-draft">nháp</span>' : '') + (q.dich ? '<br><i>Dịch: ' + esc(q.dich) + '</i>' : '') +
-          '<br><small>Nguồn: ' + (q.url ? '<a href="' + esc(q.url) + '" rel="noopener" target="_blank">' + esc(q.nguon) + '</a>' : esc(q.nguon)) + (q.nhom === 'A' && q.dich ? ' · bản dịch do AI thực hiện' : '') + '</small></p>';
-      });
-      return t + '</div>';
+      return '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p>' + (m.muon ? '<span class="tag-muon">' + esc(m.muon) + '</span> ' : '') + esc(m.van || m.van_mau) + (m.van_can ? ' ' + esc(m.van_can) : '') + (m.duyet && !m.van_nhap ? '' : ' <span class="tag-draft">nháp</span>') + '</p></div>';
+    };
+    var khoi = function (tieuDe, muc) {
+      return '<section class="lg-cung"><h4>' + tieuDe + '</h4>' + (muc.length ? muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</section>';
     };
     html += '<h3 class="lg-part">Phần 1 · Luận 12 cung</h3>';
-    r.phan1.forEach(function (p, i) {
-      html += '<details class="lg-cung"' + (i === 0 ? ' open' : '') + '><summary>' + (i + 1) + '. Cung ' + esc(p.cung) + ' <small>(' + esc(p.chi) + ')</small></summary>' +
-        (p.muc.length ? p.muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</details>';
-    });
+    r.phan1.forEach(function (p, i) { html += khoi((i + 1) + '. Cung ' + esc(p.cung) + ' <small>(' + esc(p.chi) + ')</small>', p.muc); });
     html += '<h3 class="lg-part">Phần 2 · Theo chủ đề</h3>';
-    r.phan2.forEach(function (p, i) {
-      html += '<details class="lg-cung"><summary>' + (i + 1) + '. ' + esc(p.chu_de) + '</summary>' +
-        (p.muc.length ? p.muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</details>';
-    });
+    r.phan2.forEach(function (p, i) { html += khoi((i + 1) + '. ' + esc(p.chu_de), p.muc); });
     box.innerHTML = html;
   }
 
@@ -320,10 +311,14 @@
   $('namXem').addEventListener('change', function () { st.nx = +this.value; render(); });
   $('ten').addEventListener('input', function () { if (st.view === 'day') renderFull(); });
   var viewTruocIn = null;
-  $('inLg').addEventListener('change', function () { document.body.classList.toggle('in-lg', this.checked); });
-  function moLuanGiai() { if ($('inLg').checked) document.querySelectorAll('.lg-cung').forEach(function (d) { d.open = true; }); }
-  window.addEventListener('beforeprint', moLuanGiai);
-  function truocIn() { moLuanGiai(); if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
+  // nút Ẩn/Hiện luận giải: đang hiện thì in kèm, đang ẩn thì không in
+  $('btnLg').addEventListener('click', function () {
+    var hien = !document.body.classList.contains('in-lg');
+    document.body.classList.toggle('in-lg', hien);
+    this.textContent = hien ? 'Ẩn luận giải' : 'Hiện luận giải';
+    this.setAttribute('aria-expanded', hien ? 'true' : 'false');
+  });
+  function truocIn() { if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
   function sauIn() { if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); } }
   window.addEventListener('beforeprint', truocIn);
   window.addEventListener('afterprint', sauIn);

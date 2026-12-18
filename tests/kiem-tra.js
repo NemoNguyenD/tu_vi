@@ -58,9 +58,9 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
 {
   const LG = require('../assets/luan-giai.js');
   const kho = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/luan-giai/van-mau.json'), 'utf8'));
-  // kho gọn cho bot Cloudflare phải cùng phiên bản (chạy node bot-cf/build.js sau khi đổi van-mau.json)
+  // kho gọn cho bot Apps Script phải cùng phiên bản (chạy node bot-gas/build.js sau khi đổi van-mau.json)
   const khoBot = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/luan-giai/van-mau-bot.json'), 'utf8'));
-  log(khoBot.phien_ban === kho.phien_ban && khoBot.muc.length === kho.muc.filter(m => m.duyet).length, 'van-mau-bot.json khớp van-mau.json (chạy node bot-cf/build.js)');
+  log(khoBot.phien_ban === kho.phien_ban && khoBot.muc.length === kho.muc.filter(m => m.duyet).length, 'van-mau-bot.json khớp van-mau.json (chạy node bot-gas/build.js)');
   log(kho.muc.every(m => m.id && m.van_mau && m.dieu_kien && Array.isArray(m.trich)), 'kho văn mẫu đúng cấu trúc');
   const hanh = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false });
   const r1 = LG.ghep(hanh, kho, true), r0 = LG.ghep(hanh, kho, false);
@@ -71,10 +71,10 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   log(LG.ghep(ty, kho, true).phan1.length === 12 && LG.ghep(ty, kho, true).phan2.length === 6, 'đủ 12 cung + 6 chủ đề');
   // đợt 2: theo vị trí + can năm sinh
   const m2 = LG.ghep(ty, kho, true).phan1[0].muc.filter(m => m.id.startsWith('D2'));
-  log(m2.length === 2 && m2.every(m => m.dieu_kien.chi.includes('Sửu')), 'Mệnh tại Sửu: 2 mục theo vị trí');
-  log(/Canh/.test(m2.find(m => m.dieu_kien.sao[0] === 'Tử Vi').van_can) && /không nêu riêng/.test(m2.find(m => m.dieu_kien.sao[0] === 'Phá Quân').van_can), 'chọn đúng câu theo can Canh');
+  log(m2.length === 1 && m2.every(m => m.dieu_kien.chi.includes('Sửu')), 'Mệnh tại Sửu: chỉ hiện mục có câu khớp tuổi (Tử Vi)');
+  log(/sinh năm Canh/.test(m2.find(m => m.dieu_kien.sao[0] === 'Tử Vi').van) && !m2.some(m => m.dieu_kien.sao[0] === 'Phá Quân'), 'chọn đúng câu theo can Canh, ẩn mục không có câu cho tuổi Canh');
   const h2 = LG.ghep(hanh, kho, true).phan1[0].muc.find(m => m.id.startsWith('D2'));
-  log(h2 && h2.dieu_kien.chi.includes('Hợi') && /Tân/.test(h2.van_can), 'Thiên Phủ tại Hợi, tuổi Tân');
+  log(h2 && h2.dieu_kien.chi.includes('Hợi') && /sinh năm Tân/.test(h2.van), 'Thiên Phủ tại Hợi, tuổi Tân');
   log(kho.muc.filter(m => m.id.startsWith('D2')).length === 97, 'đủ 97 mục đợt 2');
   // đợt 3: 11 cung còn lại + phần 2 theo chủ đề
   log(kho.muc.filter(m => m.id.startsWith('D3')).length === 149, 'đủ 149 mục đợt 3');

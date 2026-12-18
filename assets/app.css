@@ -143,10 +143,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lgct{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
 .lgct h2{margin:0 0 4px;font-size:17px;color:var(--acc)}
 .lg-note{color:var(--mute);font-size:12px;margin:0 0 6px}
-.lgct .chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;margin-bottom:6px}
+.lg-toggle{margin:2px 0 6px}
+body:not(.in-lg) #lgBody,body:not(.in-lg) .lg-ref{display:none}
+.lg-ref{color:var(--mute);font-size:11.5px;margin:10px 0 0;border-top:1px solid var(--line);padding-top:6px}
 .lg-part{font-size:15px;color:var(--acc);margin:12px 0 4px}
 .lg-cung{border-top:1px solid var(--line);padding:4px 0}
-.lg-cung summary{cursor:pointer;font-weight:700;min-height:36px;display:flex;align-items:center;gap:6px}
+.lg-cung h4{margin:6px 0 2px;font-size:15px}
 .lg-item{margin:6px 0 10px}.lg-item p{margin:4px 0;font-size:14.5px;line-height:1.65}
 .lg-item.draft{border-left:3px dashed var(--acc2);padding-left:8px}
 .lg-q{background:var(--tp);border-left:3px solid var(--acc2);padding:4px 8px;font-size:13.5px!important}
@@ -162,7 +164,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .top,.form-box,.hours,.opts,.detail,.foot,noscript,.lgct{display:none!important}
   body.in-lg .lgct{display:block!important;break-before:page;border:0;padding:0}
-  body.in-lg .lgct .chk{display:none}
+  body.in-lg .lgct .lg-toggle{display:none}
   body.in-lg .lg-cung{break-inside:auto}
   .lg-item p{font-size:10pt}
   .layout,.layout.full{display:block}

@@ -11,7 +11,7 @@
 <link rel="preload" href="data/laso-19012001.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body class="in-lg">
 <header class="top">
   <h1>Tử Vi · Lá số</h1>
   <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
@@ -74,9 +74,9 @@
 
 <section class="lgct" id="lgct" aria-label="Luận giải chi tiết">
   <h2>Luận giải chi tiết</h2>
-  <p class="lg-note">Mỗi đoạn ghi rõ <b>[Văn mẫu]</b> (diễn đạt lại ý trong sách, không thêm nhận định mới) hoặc <b>[Trích]</b> (nguyên văn sách kèm nguồn). Chỉ để tham khảo văn hóa.</p>
-  <label class="chk"><input type="checkbox" id="inLg"> In kèm luận giải</label>
+  <button type="button" class="btn ghost lg-toggle" id="btnLg" aria-expanded="true">Ẩn luận giải</button>
   <div id="lgBody"><p class="empty">Đang tải…</p></div>
+  <p class="lg-ref" id="lgRef">Tham khảo: 紫微斗數全書; Tử Vi Đẩu Số Toàn Thư (Vũ Tài Lục dịch); Tử Vi Đại Toàn; Tử Vi Thực Hành (Dịch Lý Huyền Cơ). Chỉ để tham khảo văn hóa.</p>
 </section>
 
 <footer class="foot">
