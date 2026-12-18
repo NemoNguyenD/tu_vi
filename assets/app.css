@@ -64,6 +64,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gl:focus{outline:2px solid var(--acc2);outline-offset:1px}
 .gl-pop{position:absolute;z-index:20;background:#2a2420;color:#fff;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .gl-pop b{color:#ffd98a}
+.chua-lap .hours,.chua-lap .opts,.chua-lap main.layout,.chua-lap .lgct{display:none!important}
+.chua-lap .form-box{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2420;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .cach-doc{margin:4px 0 2px;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
 .cach-doc summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:36px;display:flex;align-items:center}
 .cach-doc ol{margin:2px 0 4px;padding-left:20px}.cach-doc li{margin:3px 0}
@@ -188,7 +191,7 @@ body:not(.in-lg) #lgBody,body:not(.in-lg) .lg-ref{display:none}
   body.in-lg .lgct .lg-toggle{display:none}
   body.in-lg .lg-cung{break-inside:auto}
   .lg-item p{font-size:10pt}
-  .lg-nav,.gl-pop,.cach-doc{display:none!important}.gl{border:0}.cell .pal-y{display:none}.lg-warn{background:none;border:0;padding:0}
+  .lg-nav,.gl-pop,.cach-doc,.toast{display:none!important}.gl{border:0}.cell .pal-y{display:none}.lg-warn{background:none;border:0;padding:0}
   .layout,.layout.full{display:block}
   .board-wrap{overflow:visible!important}
   /* cao 238mm: vừa 1 trang A4/Letter kể cả khi trình duyệt (Safari, điện thoại) tự thêm lề và đầu/chân trang */

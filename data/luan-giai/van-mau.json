@@ -61,15 +61,52 @@
      "van": "Thêm vào đó, {noi} có {sao} hội về, nên {xh} dễ được hưởng lộc lớn."
     },
     {
+     "van": "Tuy nhiên Tử Vi ở {chi} gặp Phá Quân {noi} nên {xh} dễ giàu nhưng danh tiếng không tương xứng.",
+     "chi": [
+      "Thìn",
+      "Tuất"
+     ],
      "gap": [
       "Phá Quân"
      ],
-     "pham_vi": "dong_cung",
-     "van": "Tuy nhiên Tử Vi đi cùng Phá Quân {noi}, nên {xh} hợp làm việc trong tổ chức, dưới quyền người khác hơn là tự mình đứng đầu."
+     "pham_vi": "xung"
+    },
+    {
+     "van": "Tử Vi gặp Liêm Trinh {noi} mà không có Tả Phù, Hữu Bật nên {xh} hợp làm việc dưới quyền người khác hơn là tự đứng đầu.",
+     "gap": [
+      "Liêm Trinh"
+     ],
+     "pham_vi": "tam_phuong",
+     "mien": {
+      "gap": [
+       "Tả Phù",
+       "Hữu Bật"
+      ],
+      "pham_vi": "tam_phuong"
+     }
+    },
+    {
+     "van": "Tuy nhiên {noi} có {sao} nên {xh} cần giữ gìn sức khỏe.",
+     "gap": [
+      "Địa Không",
+      "Địa Kiếp"
+     ],
+     "pham_vi": "tam_phuong"
+    },
+    {
+     "van": "{noi} có {sao} nên {xh} hợp với đời sống tĩnh tại, tu tâm.",
+     "gap": [
+      "Kình Dương",
+      "Đà La",
+      "Hỏa Tinh",
+      "Linh Tinh"
+     ],
+     "pham_vi": "tam_phuong",
+     "toi_thieu": 2
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-002",
@@ -195,11 +232,31 @@
      "do_sang": [
       "H"
      ],
-     "van": "Tuy nhiên Thái Dương ở thế tối (hãm địa) nên dù có Hóa Quyền, Hóa Lộc cũng chưa thật tốt: {xh} dễ lúc đầu chăm chỉ về sau chùng xuống, việc thành việc bại không đều; đi làm ăn xa quê thì tốt hơn ở gần."
+     "van": "Tuy nhiên Thái Dương ở thế tối (hãm địa) nên {xh} dễ lúc đầu chăm chỉ về sau chùng xuống, việc thành việc bại không đều; đi làm ăn xa quê thì tốt hơn ở gần."
+    },
+    {
+     "van": "Mệnh có Hóa Lộc nên cái xấu được đỡ nhiều.",
+     "do_sang": [
+      "H"
+     ],
+     "gap": [
+      "Hóa Lộc"
+     ],
+     "pham_vi": "dong_cung"
+    },
+    {
+     "van": "Thái Dương ở thế tối lại gặp Hóa Kỵ nên {xh} dễ hao tán của cải.",
+     "do_sang": [
+      "H"
+     ],
+     "gap": [
+      "Hóa Kỵ"
+     ],
+     "pham_vi": "dong_cung"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-004",
@@ -435,10 +492,17 @@
      ],
      "pham_vi": "dong_cung",
      "van": "Tuy nhiên Kình Dương cũng ở {noi} nên {xh} dễ vướng nhiều thị phi."
+    },
+    {
+     "van": "Tuy nhiên Liêm Trinh ở {chi} là thế tối, dù có sao tốt {xh} vẫn cần đề phòng tai họa, thương tích.",
+     "chi": [
+      "Tỵ",
+      "Hợi"
+     ]
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-007",
@@ -561,6 +625,14 @@
    "van_chung": "Mệnh có Thái Âm nên {xh} là người ôn hòa, thanh tú, ngay thẳng, thông minh, hiểu biết rộng và giỏi văn chương.",
    "nhanh": [
     {
+     "van": "Thái Âm ở thế sáng nên {xh} thanh tú, ôn hòa, khiêm nhường, dễ có chức phận.",
+     "do_sang": [
+      "M",
+      "V",
+      "Đ"
+     ]
+    },
+    {
      "do_sang": [
       "H"
      ],
@@ -581,7 +653,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-009",
@@ -645,10 +717,24 @@
      ],
      "pham_vi": "tam_phuong",
      "van": "Tuy nhiên Tham Lang ở thế tối lại gặp {sao} {noi} nên {xh} dễ túng thiếu, cô đơn và dễ có chuyện ảnh hưởng đến dung mạo."
+    },
+    {
+     "van": "Tham Lang ở {chi} gặp {sao} {noi} nên {xh} có uy quyền, dễ lập công lớn.",
+     "chi": [
+      "Thìn",
+      "Tuất",
+      "Sửu",
+      "Mùi"
+     ],
+     "gap": [
+      "Hỏa Tinh",
+      "Linh Tinh"
+     ],
+     "pham_vi": "tam_phuong"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-010",
@@ -845,6 +931,17 @@
      "van": "Thiên Lương đi cùng Thiên Cơ {noi} nên {xh} giỏi bàn mưu tính kế."
     },
     {
+     "van": "Tuy nhiên Thiên Lương đi cùng Thiên Cơ ở {chi} là thế kém, cần nhiều sao tốt hỗ trợ.",
+     "chi": [
+      "Thìn",
+      "Tuất"
+     ],
+     "gap": [
+      "Thiên Cơ"
+     ],
+     "pham_vi": "dong_cung"
+    },
+    {
      "do_sang": [
       "M"
      ],
@@ -863,7 +960,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R1"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D1-013",
@@ -1230,10 +1327,21 @@
       "Kỷ"
      ],
      "van": "{Xh} sinh năm {can}, có Tử Vi đóng ở cung Mệnh tại {chi}, đây là cách tài quan, dễ có cả tài lộc lẫn chức phận."
+    },
+    {
+     "van": "{Xh} là nữ, sinh năm {can}, có Tử Vi đóng ở cung Mệnh tại Dần, đây là thế giàu sang.",
+     "chi": [
+      "Dần"
+     ],
+     "can": [
+      "Nhâm",
+      "Giáp"
+     ],
+     "gioi_tinh": "Nữ"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R2"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D2-005",
@@ -1280,10 +1388,21 @@
       "Mậu"
      ],
      "van": "{Xh} sinh năm {can}, có Tử Vi đóng ở cung Mệnh tại {chi}, đây là cách tài quan, dễ có cả tài lộc lẫn chức phận."
+    },
+    {
+     "van": "{Xh} là nam, sinh năm {can}, có Tử Vi đóng ở cung Mệnh tại Hợi, đây là thế giàu sang.",
+     "chi": [
+      "Hợi"
+     ],
+     "can": [
+      "Nhâm",
+      "Giáp"
+     ],
+     "gioi_tinh": "Nam"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R2"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D2-006",
@@ -1855,7 +1974,9 @@
     {
      "can": [
       "Đinh",
-      "Kỷ"
+      "Kỷ",
+      "Canh",
+      "Tân"
      ],
      "van": "{Xh} sinh năm {can}, có Thái Dương đóng ở cung Mệnh tại {chi}, đây là cách tài quan, dễ có cả tài lộc lẫn chức phận."
     },
@@ -1869,7 +1990,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R2"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D2-016",
@@ -3506,10 +3627,19 @@
       "Quý"
      ],
      "van": "{Xh} sinh năm {can}, có Thiên Phủ đóng ở cung Mệnh tại {chi}, được hưởng phúc, lại là cách tài quan, dễ có cả tài lộc lẫn chức phận."
+    },
+    {
+     "van": "{Xh} sinh năm Giáp, có Thiên Phủ ở Ngọ lại có Thiên Tướng chầu về, đây là thế rất quý.",
+     "chi": [
+      "Ngọ"
+     ],
+     "can": [
+      "Giáp"
+     ]
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R2"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D2-048",
@@ -3812,10 +3942,29 @@
       "Nhâm"
      ],
      "van": "{Xh} sinh năm {can}, có Thiên Phủ đóng ở cung Mệnh tại {chi}, đây là cách tài quan, dễ có cả tài lộc lẫn chức phận."
+    },
+    {
+     "van": "{Xh} sinh năm Kỷ, có Thiên Phủ ở Tuất mà không gặp sát tinh, đây là thế giàu có.",
+     "chi": [
+      "Tuất"
+     ],
+     "can": [
+      "Kỷ"
+     ],
+     "gap": [
+      "Kình Dương",
+      "Đà La",
+      "Hỏa Tinh",
+      "Linh Tinh",
+      "Địa Không",
+      "Địa Kiếp"
+     ],
+     "pham_vi": "tam_phuong",
+     "khong_gap": true
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R2"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D2-054",
@@ -8018,7 +8167,40 @@
       "Địa Kiếp",
       "Hóa Kỵ"
      ],
-     "pham_vi": "tam_phuong"
+     "pham_vi": "tam_phuong",
+     "mien": {
+      "do_sang": [
+       "M"
+      ],
+      "gap": [
+       "Văn Xương",
+       "Văn Khúc"
+      ],
+      "pham_vi": "tam_phuong"
+     }
+    },
+    {
+     "van": "Thái Âm ở thế sáng lại có {sao} {noi} nên không sợ các sát tinh làm hại.",
+     "do_sang": [
+      "M"
+     ],
+     "gap": [
+      "Văn Xương",
+      "Văn Khúc"
+     ],
+     "pham_vi": "tam_phuong",
+     "mien": {
+      "gap": [
+       "Kình Dương",
+       "Đà La",
+       "Hỏa Tinh",
+       "Linh Tinh",
+       "Địa Không",
+       "Địa Kiếp"
+      ],
+      "pham_vi": "tam_phuong",
+      "khong_gap": true
+     }
     },
     {
      "van": "Thái Âm đi cùng Thái Dương nên vợ chồng sống với nhau đến bạc đầu.",
@@ -8043,7 +8225,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-023",
@@ -9748,7 +9930,7 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "{noi} có {sao} nên {xh} hợp làm việc liên quan đến tài chính.",
+     "van": "{noi} có {sao} nên tiền bạc của {xh} dồi dào, dễ giàu có.",
      "gap": [
       "Tả Phù",
       "Hữu Bật"
@@ -9776,7 +9958,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-044",
@@ -9945,7 +10127,7 @@
      "pham_vi": "tam_phuong"
     },
     {
-     "van": "Thái Dương đi cùng Cự Môn nên lúc trẻ tiền bạc lúc thành lúc bại, về sau mới đầy đủ.",
+     "van": "Thái Dương đi cùng Cự Môn nên tiền bạc của {xh} lúc thành lúc bại.",
      "gap": [
       "Cự Môn"
      ],
@@ -9953,7 +10135,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-046",
@@ -10236,7 +10418,7 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "{noi} có {sao} nên {xh} hay hao tiền vì kiện tụng, giấy tờ.",
+     "van": "{noi} có {sao} nên {xh} dễ phá tán của cải.",
      "gap": [
       "Đại Hao",
       "Tiểu Hao",
@@ -10247,7 +10429,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-049",
@@ -10462,7 +10644,7 @@
      ]
     },
     {
-     "van": "Tham Lang đi cùng Tử Vi nên {xh} có sẵn cơ nghiệp, về sau càng đầy đủ.",
+     "van": "Tham Lang đi cùng Tử Vi nên {xh} nên giữ gìn cái đang có, xoay xở nhiều dễ hao.",
      "gap": [
       "Tử Vi"
      ],
@@ -10477,7 +10659,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-052",
@@ -10960,7 +11142,7 @@
    "van_chung": "Cung Tật Ách có Thiên Cơ nên lúc nhỏ {xh} hay gặp tai họa, ốm đau.",
    "nhanh": [
     {
-     "van": "Thiên Cơ ở thế tối nên đầu mặt dễ có vết thương.",
+     "van": "Thiên Cơ ở thế tối nên đầu mặt {xh} dễ có khiếm khuyết nhỏ.",
      "do_sang": [
       "H"
      ]
@@ -10999,7 +11181,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-058",
@@ -11432,7 +11614,7 @@
      ]
     },
     {
-     "van": "Thái Âm ở thế tối nên {xh} hay gặp tai họa, dễ mắc chứng suy kiệt do lao lực.",
+     "van": "Thái Âm ở thế tối nên {xh} hay gặp tai họa, cần giữ gìn phổi và đường hô hấp.",
      "do_sang": [
       "H"
      ]
@@ -11476,7 +11658,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-064",
@@ -11918,7 +12100,7 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "Thiên Cơ đi cùng Thái Âm nên {xh} bận rộn mà tốt.",
+     "van": "Thiên Cơ đi cùng Thái Âm nên khi ở xa {xh} dễ gặp chuyện hoang mang, lo lắng.",
      "gap": [
       "Thái Âm"
      ],
@@ -11936,7 +12118,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-070",
@@ -12048,7 +12230,7 @@
    ],
    "uu_tien": 9,
    "duyet": true,
-   "van_chung": "Cung Thiên Di có Vũ Khúc nên {xh} bận rộn mà tiền vào không nhiều; không nên ngồi yên một chỗ.",
+   "van_chung": "Cung Thiên Di có Vũ Khúc nên {xh} bận rộn mà tiền vào không nhiều; nên giữ ổn định, tránh xê dịch vội vàng.",
    "nhanh": [
     {
      "van": "Vũ Khúc đi cùng Tham Lang nên {xh} hợp buôn bán lớn.",
@@ -12077,7 +12259,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R5"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-072",
@@ -12783,7 +12965,7 @@
    "van_chung": "Cung Thiên Di có Phá Quân nên ra ngoài {xh} phải lao tâm, không được yên.",
    "nhanh": [
     {
-     "van": "Phá Quân ở thế sáng (miếu) nên ở ngoài {xh} dễ nổi bật.",
+     "van": "Dù Phá Quân ở thế sáng (miếu), ra ngoài {xh} vẫn hay bấp bênh.",
      "do_sang": [
       "M"
      ]
@@ -12799,7 +12981,7 @@
      "pham_vi": "tam_phuong"
     },
     {
-     "van": "{noi} có {sao} nên {xh} hợp với nghề biểu diễn.",
+     "van": "{noi} có {sao} nên ra ngoài {xh} rất tháo vát.",
      "gap": [
       "Văn Xương",
       "Văn Khúc",
@@ -12809,7 +12991,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-082",
@@ -14002,14 +14184,14 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "Tử Vi đi cùng Thiên Tướng nên {xh} có quyền mà vẫn liêm chính.",
+     "van": "Tử Vi đi cùng Thiên Tướng nên {xh} được trọng vọng cả trong lẫn ngoài.",
      "gap": [
       "Thiên Tướng"
      ],
      "pham_vi": "dong_cung"
     },
     {
-     "van": "Tử Vi đi cùng Phá Quân nên {xh} lập nghiệp ở nơi đông đúc, bận rộn.",
+     "van": "Tử Vi đi cùng Phá Quân nên giữa lúc người ngoài sóng gió, {xh} vẫn giữ được yên ổn.",
      "gap": [
       "Phá Quân"
      ],
@@ -14017,7 +14199,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-097",
@@ -14362,7 +14544,14 @@
      "toi_thieu": 2
     },
     {
-     "van": "Thiên Đồng đi cùng Thái Âm ở thế tối nên {xh} hợp làm việc hành chính cấp dưới.",
+     "van": "Thiên Đồng đi cùng Thiên Lương nên {xh} dễ có quyền chức.",
+     "gap": [
+      "Thiên Lương"
+     ],
+     "pham_vi": "dong_cung"
+    },
+    {
+     "van": "Thiên Đồng đi cùng Thái Âm ở thế tối nên đường công danh của {xh} trắc trở.",
      "gap": [
       "Thái Âm"
      ],
@@ -14373,7 +14562,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-101",
@@ -14417,7 +14606,7 @@
    "van_chung": "Cung Quan Lộc có Liêm Trinh.",
    "nhanh": [
     {
-     "van": "Liêm Trinh ở thế sáng (miếu) nên {xh} có quyền trong võ nghiệp nhưng không bền.",
+     "van": "Liêm Trinh ở thế sáng (miếu) nên {xh} có quyền chức bền lâu, nhất là trong ngành võ.",
      "do_sang": [
       "M"
      ]
@@ -14453,7 +14642,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-102",
@@ -15483,7 +15672,7 @@
      ]
     },
     {
-     "van": "Vũ Khúc ở thế tối nên nhà đất lúc đầu mất, về sau mới có.",
+     "van": "Vũ Khúc ở thế tối nên {xh} dễ làm hao tán nhà đất.",
      "do_sang": [
       "H"
      ]
@@ -15534,7 +15723,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-114",
@@ -15597,7 +15786,7 @@
      "do_sang_sao": "Thái Âm"
     },
     {
-     "van": "Thiên Đồng đi cùng Thiên Lương nên nhà đất lúc đầu mất, về sau mới có.",
+     "van": "Thiên Đồng đi cùng Thiên Lương nên nhà đất của {xh} ở mức bình thường.",
      "gap": [
       "Thiên Lương"
      ],
@@ -15619,7 +15808,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-115",
@@ -16348,7 +16537,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-124",
@@ -16461,7 +16650,7 @@
    ],
    "uu_tien": 9,
    "duyet": true,
-   "van_chung": "Cung Phúc Đức có Thái Dương nên {xh} bận rộn mà phát phúc.",
+   "van_chung": "Cung Phúc Đức có Thái Dương nên {xh} hay gặp chuyện trong cái rủi có cái may.",
    "nhanh": [
     {
      "van": "Thái Dương đi cùng Thái Âm nên {xh} sống vui vẻ.",
@@ -16519,7 +16708,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-126",
@@ -16730,7 +16919,7 @@
    "van_chung": "Cung Phúc Đức có Liêm Trinh.",
    "nhanh": [
     {
-     "van": "Liêm Trinh đứng một mình nên {xh} bận rộn mà sinh phúc.",
+     "van": "Liêm Trinh đứng một mình nên lúc bế tắc {xh} thường lại có lối thoát.",
      "gap": [
       "Thiên Tướng",
       "Thiên Phủ",
@@ -16763,7 +16952,7 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "Tuy nhiên {noi} có {sao} nên {xh} vất vả, cuối đời mới như ý.",
+     "van": "Tuy nhiên {noi} có {sao} nên {xh} vất vả lâu dài.",
      "gap": [
       "Kình Dương",
       "Đà La",
@@ -16774,7 +16963,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-129",
@@ -17134,20 +17323,6 @@
      "pham_vi": "dong_cung"
     },
     {
-     "van": "{noi} có Thiên Cơ nên {xh} bận rộn mà tốt.",
-     "gap": [
-      "Thiên Cơ"
-     ],
-     "pham_vi": "tam_phuong"
-    },
-    {
-     "van": "{noi} có Thái Dương nên {xh} có cả phúc lẫn thọ.",
-     "gap": [
-      "Thái Dương"
-     ],
-     "pham_vi": "tam_phuong"
-    },
-    {
      "van": "Tuy nhiên {noi} có {sao} nên lòng {xh} không yên.",
      "gap": [
       "Kình Dương",
@@ -17161,7 +17336,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-134",
@@ -17554,7 +17729,7 @@
      "pham_vi": "tam_phuong"
     },
     {
-     "van": "Thái Dương đi cùng Thái Âm, không gặp Kình Dương, Đà La, nên {xh} có khắc cha mẹ nhưng muộn.",
+     "van": "Thái Dương đi cùng Thái Âm, không gặp Kình Dương, Đà La, nên cha mẹ của {xh} dễ song toàn.",
      "gap": [
       "Kình Dương",
       "Đà La"
@@ -17571,10 +17746,17 @@
       "Thiên Lương"
      ],
      "pham_vi": "dong_cung"
+    },
+    {
+     "van": "Thái Dương đi cùng Cự Môn nên {xh} dễ sớm xa cha mẹ.",
+     "gap": [
+      "Cự Môn"
+     ],
+     "pham_vi": "dong_cung"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-139",
@@ -17612,7 +17794,7 @@
    "van_chung": "Cung Phụ Mẫu có Vũ Khúc nên {xh} dễ sớm khắc cha mẹ; nếu rời xa cơ nghiệp gia đình thì tránh được.",
    "nhanh": [
     {
-     "van": "Vũ Khúc đi cùng {sao} {noi} nên {xh} dễ khắc cha mẹ.",
+     "van": "Vũ Khúc đi cùng {sao} {noi} nên {xh} đỡ khắc cha mẹ.",
      "gap": [
       "Tham Lang",
       "Thất Sát"
@@ -17636,7 +17818,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R6"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D3-140",
@@ -18548,10 +18730,17 @@
      ],
      "pham_vi": "tam_phuong",
      "van": "{noi} có {sao} nên {xh} hợp với nghề cần sự khéo tay."
+    },
+    {
+     "van": "Tuy nhiên Văn Xương gặp Hóa Kỵ {noi} nên {xh} cần đề phòng tai nạn, giữ gìn sức khỏe.",
+     "gap": [
+      "Hóa Kỵ"
+     ],
+     "pham_vi": "dong_cung"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R3"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D4-002",
@@ -19154,11 +19343,20 @@
       "Hóa Kỵ"
      ],
      "pham_vi": "tam_phuong",
-     "van": "Tuy nhiên {noi} có {sao} nên cái tốt chỉ ở mức trung bình."
+     "van": "Tuy nhiên {noi} có {sao} nên tiền tài, chức phận của {xh} khó bền."
+    },
+    {
+     "van": "{noi} có {sao} xung phá nên {xh} cần giữ gìn sức khỏe.",
+     "gap": [
+      "Liêm Trinh",
+      "Phá Quân",
+      "Cự Môn"
+     ],
+     "pham_vi": "xung"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R3"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D4-013",
@@ -19214,11 +19412,11 @@
       "Địa Kiếp"
      ],
      "pham_vi": "tam_phuong",
-     "van": "{noi} có {sao} nên phúc của {xh} mỏng hơn, nhưng không đến mức thành xấu."
+     "van": "Tuy nhiên {noi} có {sao} nên {xh} dễ gặp tai họa, cần cẩn thận sức khỏe."
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R3"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D4-014",
@@ -19280,10 +19478,20 @@
      ],
      "pham_vi": "xung",
      "van": "Tuy nhiên {sao} {noi} chiếu vào Mệnh, đây là điều Lộc Tồn sợ nhất, tiền bạc dễ hao hụt."
+    },
+    {
+     "van": "Tuy nhiên {noi} có {sao} nên {xh} khó giữ của, hợp với cuộc sống thanh nhàn.",
+     "gap": [
+      "Thiên Cơ",
+      "Địa Không",
+      "Địa Kiếp"
+     ],
+     "pham_vi": "tam_phuong",
+     "toi_thieu": 2
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R3"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D4-015",
@@ -20201,7 +20409,7 @@
       "Văn Khúc"
      ],
      "pham_vi": "tam_phuong",
-     "van": "Tuy vậy {noi} có {sao} nên vẫn tốt."
+     "van": "Tuy vậy {noi} có {sao} nên vẫn có thể giàu sang, nhưng thường kèm nhiều lo nghĩ."
     },
     {
      "can": [
@@ -20238,7 +20446,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R3"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D4-032",
@@ -21004,10 +21212,17 @@
       "Hóa Kỵ"
      ],
      "pham_vi": "tam_phuong"
+    },
+    {
+     "van": "{noi} có Văn Xương nên đường tình cảm của {xh} dễ có nhiều mối.",
+     "gap": [
+      "Văn Xương"
+     ],
+     "pham_vi": "tam_phuong"
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-011",
@@ -21120,7 +21335,7 @@
    "van_chung": "Cung Phu Thê có Tả Phù nên vợ chồng dễ sống với nhau đến bạc đầu.",
    "nhanh": [
     {
-     "van": "Tuy nhiên {noi} có {sao} nên {xh} hợp với người lớn tuổi hơn, tính cứng cỏi.",
+     "van": "Tuy nhiên {noi} có {sao} nên người bạn đời của {xh} dễ có tính cứng, nóng nảy.",
      "gap": [
       "Kình Dương",
       "Đà La",
@@ -21135,7 +21350,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-013",
@@ -21179,7 +21394,7 @@
    "van_chung": "Cung Phu Thê có Hữu Bật nên vợ chồng dễ sống với nhau đến bạc đầu.",
    "nhanh": [
     {
-     "van": "Tuy nhiên {noi} có {sao} nên {xh} hợp với người lớn tuổi hơn, tính cứng cỏi.",
+     "van": "Tuy nhiên {noi} có {sao} nên người bạn đời của {xh} dễ có tính cứng, nóng nảy.",
      "gap": [
       "Kình Dương",
       "Đà La",
@@ -21194,7 +21409,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-014",
@@ -22781,7 +22996,7 @@
    "van_chung": "Cung Tài Bạch có Kình Dương.",
    "nhanh": [
     {
-     "van": "Kình Dương ở {chi} nên {xh} kiếm tiền ở nơi đông đúc, bận rộn.",
+     "van": "Kình Dương ở {chi} nên {xh} dễ có tiền bất ngờ.",
      "chi": [
       "Thìn",
       "Tuất",
@@ -22790,14 +23005,14 @@
      ]
     },
     {
-     "van": "Kình Dương ở thế tối nên {xh} dễ phá của cha ông, tiền không tụ, khó phát đạt.",
+     "van": "Kình Dương ở thế tối nên {xh} phải vất vả mới kiếm được tiền.",
      "do_sang": [
       "H"
      ]
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-037",
@@ -23920,14 +24135,14 @@
      "pham_vi": "tam_phuong"
     },
     {
-     "van": "Kình Dương ở thế tối nên {xh} có làm nên nhưng người dưới quyền không đủ sức.",
+     "van": "Kình Dương ở thế tối nên người dưới của {xh} thường chỉ làm được việc tay chân, khó nhờ cậy việc lớn.",
      "do_sang": [
       "H"
      ]
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-055",
@@ -25842,8 +26057,33 @@
    "van_chung": "Cung Điền Trạch có Hỏa Tinh.",
    "nhanh": [
     {
+     "van": "Hỏa Tinh ở thế sáng nên nhà đất của {xh} tốt.",
+     "do_sang": [
+      "Đ",
+      "M",
+      "V"
+     ],
+     "mien": {
+      "gap": [
+       "Kình Dương",
+       "Đà La",
+       "Linh Tinh",
+       "Địa Không",
+       "Địa Kiếp"
+      ],
+      "pham_vi": "tam_phuong"
+     }
+    },
+    {
      "van": "Hỏa Tinh đứng một mình ở cung Điền Trạch (không có chính tinh) nên {xh} khó giữ của cha ông.",
-     "vcd": true
+     "vcd": true,
+     "mien": {
+      "do_sang": [
+       "Đ",
+       "M",
+       "V"
+      ]
+     }
     },
     {
      "van": "{noi} có {sao} nên lúc đầu chưa có, về sau mới có nhà đất.",
@@ -25871,7 +26111,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-083",
@@ -26349,13 +26589,13 @@
    "van_chung": "Cung Phúc Đức có Kình Dương.",
    "nhanh": [
     {
-     "van": "Kình Dương ở thế sáng nên {xh} càng năng động càng có phúc.",
+     "van": "Kình Dương ở thế sáng nên càng lúc khó khăn {xh} càng gặp may, hết khổ đến sướng.",
      "do_sang": [
       "Đ"
      ]
     },
     {
-     "van": "Kình Dương ở thế tối nên {xh} hay lo nghĩ, sức kém.",
+     "van": "Kình Dương ở thế tối nên {xh} hay phải bôn ba, xa nhà.",
      "do_sang": [
       "H"
      ]
@@ -26382,7 +26622,7 @@
     }
    ],
    "duyet_moi": true,
-   "dot_moi": "R4"
+   "dot_moi": "R7-VTL"
   },
   {
    "id": "D5-091",

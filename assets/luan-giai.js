@@ -24,7 +24,7 @@
     return true;
   }
   /* ---------- văn viết lại (đợt R): van_chung luôn hiện + nhanh (câu có điều kiện, chỉ hiện khi khớp lá số) ----------
-     nhanh[i] = { gap:[sao], pham_vi:'dong_cung'|'tam_phuong'|'xung', toi_thieu:1, khong_gap:bool, do_sang:[...], chi:[...], gioi_tinh, van }
+     nhanh[i] = { gap:[sao], pham_vi:'dong_cung'|'tam_phuong'|'xung', toi_thieu:1, khong_gap:bool, mien:{nhánh ngoại lệ}, do_sang:[...], chi:[...], gioi_tinh, van }
      can:[...] can năm sinh, chi_nam:[...] chi năm sinh, vcd: cung không chính tinh, tuan_triet:['tuan'|'triet'] cung bị Tuần/Triệt,
      gap_them:[...] các sao bắt buộc cùng cung, gap_them_mot:[...] ít nhất 1 sao cùng cung, do_sang_sao: xét độ sáng của sao khác trong cung.
      pham_vi 'tam_hop' = chỉ 2 cung tam hợp. Chỗ thay: {xh}/{Xh} anh|chị theo giới tính, {sao} sao gặp được, {noi} nơi gặp, {cung} tên cung, {chi} địa chi cung, {can} can năm sinh */
@@ -45,6 +45,7 @@
     return t.replace(/\{(xh|Xh|sao|noi|cung|chi|can)\}/g, function (_, k) { return x[k] != null ? x[k] : ''; });
   }
   function xetNhanh(n, h, chart, saoChinh) {
+    if (n.mien && xetNhanh(n.mien, h, chart, saoChinh)) return null; // mien: điều kiện ngoại lệ, khớp thì bỏ câu
     if (n.gioi_tinh && n.gioi_tinh !== chart.gender) return null;
     if (n.chi && n.chi.length && n.chi.indexOf(h.chi) < 0) return null;
     if (n.can && n.can.length && n.can.indexOf(canNam(chart)) < 0) return null;

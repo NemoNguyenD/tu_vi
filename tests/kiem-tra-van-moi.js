@@ -24,21 +24,24 @@ moi.forEach(m => {
 // 2. hiển thị trên lá số ngẫu nhiên: không sót chỗ thay, đúng anh/chị, mỗi nhánh hiện được ít nhất 1 lần
 let seed = 11; const rnd = n => { seed = (seed + 0x6D2B79F5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) % n; };
 const hien = {}; let lan = 0;
+const khoa = v => v.split(/\{[^}]+\}/).reduce((a, b) => b.trim().length > a.length ? b.trim() : a, ''); // đoạn chữ cố định dài nhất của nhánh
 for (let i = 0; i < 12000; i++) {
   const nam = rnd(2) === 0, c = AS.lapLaSo({ d: 1 + rnd(28), m: 1 + rnd(12), y: 1940 + rnd(80), h: rnd(24), mi: 0, nam });
   const r = LG.ghep(c, kho, true);
   r.phan1.forEach(p => p.muc.forEach(m => {
     if (m.van_chung == null) return;
     lan++;
+    if (m.id === 'D3-022') { if (/không sợ/.test(m.van)) hien.mien = 1; t(!(/không sợ/.test(m.van) && /chia ly/.test(m.van)), 'D3-022: nhánh mien không loại câu xấu'); }
     if (/[{}]/.test(m.van)) t(false, m.id + ': sót chỗ thay: ' + m.van);
     const vx = m.van.replace(/anh chị em|anh em|chị em/g, '');
     if ((nam ? /(^|[^\p{L}])chị(?!\p{L})/u : /(^|[^\p{L}])anh(?!\p{L})/u).test(vx)) { t(false, m.id + ': sai xưng hô: ' + m.van); return; }
-    (m.nhanh || []).forEach((n, j) => { const dau = n.van.split('{')[0]; if (dau.length > 5 && m.van.includes(dau)) hien[m.id + '#' + j] = 1; });
+    (m.nhanh || []).forEach((n, j) => { const k = khoa(n.van); if (k.length > 5 && m.van.includes(k)) hien[m.id + '#' + j] = 1; });
   }));
 }
 t(lan > 100, 'có văn mới hiển thị (nhap=1): ' + lan);
+t(hien.mien, 'nhánh có mien (D3-022) hiện được');
 const khongHien = [];
-moi.forEach(m => (m.nhanh || []).forEach((n, j) => { if (n.van.split('{')[0].length > 5 && !hien[m.id + '#' + j]) khongHien.push(m.id + '#' + (j + 1)); }));
+moi.forEach(m => (m.nhanh || []).forEach((n, j) => { if (khoa(n.van).length > 5 && !hien[m.id + '#' + j]) khongHien.push(m.id + '#' + (j + 1)); }));
 t(!khongHien.length, 'nhánh không bao giờ hiện: ' + khongHien.join(', '));
 // 3. chưa duyệt thì chế độ thường vẫn dùng văn cũ
 const c0 = AS.lapLaSo({ d: 21, m: 1, y: 1970, h: 16, mi: 0, nam: true });

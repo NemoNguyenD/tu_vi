@@ -39,6 +39,7 @@
     }
   }
   function writeHash() {
+    if (st.moi) return; // trang đầu: chưa có lá số thì không ghi link
     var h;
     if (st.mode === 'nhap') {
       var i = st.inp;
@@ -83,6 +84,7 @@
   function renderTop() {
     var ch = chart();
     $('formSum').textContent = st.mode === 'nhap' ? '✏️ Sửa ngày giờ sinh' : 'Lập lá số theo ngày giờ sinh';
+    if (st.moi) { $('subject').textContent = 'Nhập ngày giờ sinh để lập lá số và đọc luận giải.'; return; }
     $('subject').textContent = st.mode === 'nhap'
       ? ch.gender + ' · ' + ch.solar + ' dương lịch · ' + ch.lunar + ' âm lịch'
       : 'Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh';
@@ -301,7 +303,7 @@
       var d = +f.d.value, m = +f.m.value, y = +f.y.value;
       if (!(d >= 1 && d <= 31 && m >= 1 && m <= 12 && y >= 1900 && y <= 2100)) { $('ferr').textContent = 'Ngày, tháng hoặc năm chưa hợp lệ (năm 1900–2100).'; return; }
       st.inp = { d: d, m: m, y: y, h: +f.h.value, mi: +f.mi.value, am: form.lich === 'am', leap: form.lich === 'am' && f.nhuan.checked, nam: form.gt === 'nam' };
-      st.mode = 'nhap'; compute();
+      st.mode = 'nhap'; batDau(); compute();
       if (st.mode !== 'nhap') return;
       st.cung = custom.menh; st.hoa = 'A'; render();
       if (window.innerWidth < 1000) $('formBox').open = false;
@@ -309,6 +311,7 @@
       if (window.innerWidth < 1000) $('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
+  function batDau() { if (!st.moi) return; st.moi = false; document.body.classList.remove('chua-lap'); }
   function syncSeg() {
     document.querySelectorAll('[data-lich]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.lich === form.lich)); });
     document.querySelectorAll('[data-gt]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.gt === form.gt)); });
@@ -322,7 +325,7 @@
     if (t.dataset.gt) { form.gt = t.dataset.gt; syncSeg(); return; }
     if (!charts) return;
     if (t.dataset.view) { st.view = t.dataset.view; }
-    else if (t.dataset.mau) { st.mode = 'mau'; st.inp = null; st.gio = 1; st.cung = charts[0].menh; $('ferr').textContent = ''; }
+    else if (t.dataset.mau) { batDau(); st.mode = 'mau'; st.inp = null; st.gio = 1; st.cung = charts[0].menh; $('ferr').textContent = ''; }
     else if (t.dataset.g) st.gio = +t.dataset.g;
     else if (t.dataset.hoa) st.hoa = t.dataset.hoa;
     else if (t.dataset.c) {
@@ -366,10 +369,23 @@
   function sauIn() { if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); } }
   window.addEventListener('beforeprint', truocIn);
   window.addEventListener('afterprint', sauIn);
+  function baoNhanh(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(baoNhanh.h); baoNhanh.h = setTimeout(function () { e.hidden = true; }, 2600); }
+  $('btnShare').addEventListener('click', function () {
+    writeHash();
+    var url = location.href, ten = tenNguoi();
+    var tieuDe = 'Lá số Tử Vi' + (ten ? ' của ' + ten : '');
+    // họ tên không nằm trong link; người nhận sẽ thấy lá số theo ngày giờ sinh
+    if (navigator.share) { navigator.share({ title: tieuDe, url: url }).catch(function () {}); return; }
+    var xong = function () { baoNhanh('Đã sao chép link lá số. Dán vào Zalo, Messenger hoặc Telegram để gửi.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(xong, function () { window.prompt('Sao chép link này:', url); });
+    else window.prompt('Sao chép link này:', url);
+  });
   $('btnIn').addEventListener('click', function () { truocIn(); setTimeout(function () { window.print(); }, 50); });
   window.addEventListener('hashchange', function () { readHash(); if (st.mode === 'nhap') compute(); render(); });
 
   function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); }); }
+  st.moi = !location.hash || location.hash === '#';
+  if (st.moi) { document.body.classList.add('chua-lap'); $('formBox').open = true; }
   readHash(); initForm();
   if (st.mode === 'nhap') { $('formBox').open = window.innerWidth >= 1000; $('cachDoc').open = false; compute(); }
   load('data/laso-19012001.json').then(function (d) {
@@ -377,7 +393,7 @@
     if (!st.cung) st.cung = chart().menh;
     render();
     return load('data/luan-giai-19012001.json');
-  }).then(function (n) { notes = n.notes; renderDetail(); return load('data/luan-giai/van-mau.json'); })
+  }).then(function (n) { notes = n.notes; renderDetail(); return load('data/luan-giai/van-mau-web.json'); })
     .then(function (k) { kho = k; renderLuanGiai(); renderDetail(); })
     .catch(function (err) { $('board').innerHTML = '<p class="err">Không tải được dữ liệu: ' + esc(err.message) + '</p>'; });
 

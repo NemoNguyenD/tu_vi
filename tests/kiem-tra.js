@@ -62,6 +62,8 @@ for (let y = 1930; y <= 2040; y += 7) for (let m = 1; m <= 12; m++) for (const h
   const khoBot = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/luan-giai/van-mau-bot.json'), 'utf8'));
   log(khoBot.phien_ban === kho.phien_ban && khoBot.muc.length === kho.muc.filter(m => m.duyet).length, 'van-mau-bot.json khớp van-mau.json (chạy node bot-gas/build.js)');
   log(kho.muc.every(m => m.id && m.van_mau && m.dieu_kien && Array.isArray(m.trich)), 'kho văn mẫu đúng cấu trúc');
+  const khoWeb = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/luan-giai/van-mau-web.json'), 'utf8'));
+  log(khoWeb.phien_ban === kho.phien_ban && khoWeb.muc.length === kho.muc.filter(m => m.duyet).length && JSON.stringify(LG.ghep(AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false }), khoWeb, false).phan1.map(p => p.muc.map(m => m.van))) === JSON.stringify(LG.ghep(AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false }), kho, false).phan1.map(p => p.muc.map(m => m.van))), 'van-mau-web.json (bản gọn cho web) cho kết quả giống bản đầy đủ (chạy node bot-gas/build.js)');
   const hanh = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false });
   const r1 = LG.ghep(hanh, kho, true), r0 = LG.ghep(hanh, kho, false);
   log(r1.phan1[0].cung === 'Mệnh' && r1.phan1[0].muc.filter(m => m.id.startsWith('D1')).map(m => m.dieu_kien.sao[0]).join() === 'Thiên Phủ', 'Mệnh Thiên Phủ ghép đúng mục');

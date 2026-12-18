@@ -1,6 +1,6 @@
 # Tử Vi · Lá số
 
-Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, không lưu dữ liệu người xem.
+Web lập lá số Tử Vi theo ngày giờ sinh và đọc luận giải bằng lời dễ hiểu; ưu tiên điện thoại, mở nhanh, không lưu dữ liệu người xem. Nút **Chia sẻ lá số** gửi link (link chứa ngày giờ sinh, không chứa họ tên).
 
 **Xem online:** https://nemonguyend.github.io/tu_vi/
 
@@ -28,7 +28,8 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 
 ## Luận giải chi tiết
 
-- Ghép tự động từ kho `data/luan-giai/van-mau.json`: lời thường, xưng anh/chị theo giới tính trên lá số; mỗi mục gồm câu chung và các câu có điều kiện (gặp sao, độ sáng, vị trí, can/chi năm sinh) — chỉ hiện câu đúng với lá số đang xem. Kiểm tra: `node tests/kiem-tra-van-moi.js`.
+- Ghép tự động từ kho `data/luan-giai/van-mau.json` (web tải bản gọn `van-mau-web.json`, sinh bằng `node bot-gas/build.js` sau mỗi lần sửa kho): lời thường, xưng anh/chị theo giới tính trên lá số; mỗi mục gồm câu chung và các câu có điều kiện (gặp sao, độ sáng, vị trí, can/chi năm sinh) — chỉ hiện câu đúng với lá số đang xem. Kiểm tra: `node tests/kiem-tra-van-moi.js`.
+- Đã đối chiếu với Tử Vi Đẩu Số Toàn Thư (Vũ Tài Lục) và sửa các câu lệch ý (12/2026). Câu có điều kiện có thể kèm `mien` (ngoại lệ: khớp thì không hiện câu).
 - Hiện sẵn toàn bộ 12 cung và 6 chủ đề, cuối mục ghi sách tham khảo.
 - Nút **Ẩn luận giải / Hiện luận giải**: đang hiện thì bản in có kèm luận giải, đang ẩn thì không in.
 - Chỉ mục đã duyệt mới hiện; thêm `&nhap=1` vào link để xem cả bản nháp.

@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#7a1f1f">
-<meta name="description" content="Xem lá số Tử Vi: 13 phương án giờ sinh 19/01/2001 kèm luận giải.">
+<meta name="description" content="Lập lá số Tử Vi theo ngày giờ sinh, đọc luận giải bằng lời dễ hiểu. Chạy ngay trên điện thoại, không lưu dữ liệu.">
+<meta property="og:title" content="Tử Vi · Lá số">
+<meta property="og:description" content="Lập lá số Tử Vi theo ngày giờ sinh, đọc luận giải bằng lời dễ hiểu.">
 <title>Tử Vi · Lá số</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
@@ -15,7 +17,7 @@
 <header class="top">
   <h1>Tử Vi · Lá số</h1>
   <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
-  <details class="cach-doc" id="cachDoc" open><summary>Cách đọc lá số (cho người mới)</summary>
+  <details class="cach-doc" id="cachDoc"><summary>Cách đọc lá số (cho người mới)</summary>
     <ol>
       <li>Nhập ngày giờ sinh (và họ tên nếu muốn) rồi bấm <b>Lập lá số</b>.</li>
       <li>Đọc phần <b>Luận giải chi tiết</b> bên dưới: mỗi cung nói về một mặt đời sống (ghi kèm, ví dụ Tài Bạch — tiền bạc); câu có <b>⚠</b> là điều cần lưu ý.</li>
@@ -25,6 +27,7 @@
   </details>
 </header>
 <div id="glPop" class="gl-pop" role="tooltip" hidden></div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
 <details class="form-box" id="formBox">
   <summary id="formSum">Lập lá số theo ngày giờ sinh</summary>
@@ -75,6 +78,7 @@
       <button type="button" data-hoa="B" role="radio">Cách B</button>
     </span>
   </span>
+  <button type="button" class="btn ghost" id="btnShare">Chia sẻ lá số</button>
   <button type="button" class="btn ghost" id="btnIn">In / Lưu PDF</button>
 </div>
 
