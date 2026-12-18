@@ -536,9 +536,9 @@
     return { sao: noiDanhSach(gap), noi: noiChu(h, n.pham_vi || 'tam_phuong', tai) };
   }
   function canNam(chart) { return chart.thien_ban ? chart.thien_ban.nam.split(' ')[0] : ''; }
-  function vanMoi(m, h, chart) {
+  function vanMoi(m, h, chart, ten) {
     var xh = chart.gender === 'Nữ' ? 'chị' : 'anh';
-    var base = { xh: xh, Xh: xh.charAt(0).toUpperCase() + xh.slice(1), cung: h.palace, chi: h.chi, can: canNam(chart) };
+    var base = { xh: ten ? '\u0001' : xh, Xh: ten ? '\u0002' : xh.charAt(0).toUpperCase() + xh.slice(1), cung: h.palace, chi: h.chi, can: canNam(chart) };
     var out = m.van_chung ? [thayChu(m.van_chung, base)] : [];
     (m.nhanh || []).forEach(function (n) {
       var r = xetNhanh(n, h, chart, (m.dieu_kien.sao || [])[0]);
@@ -546,11 +546,17 @@
     });
     if (m.muon && out.length) out[0] = out[0].replace(/^Cung (\S+ \S+) có /, 'Cung $1 mượn sao cung đối diện: ');
     // viết hoa chữ đầu mỗi câu ghép (khi câu mở đầu bằng {noi})
-    return out.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(' ');
+    var s = out.map(function (x) { return x.charAt(0).toUpperCase() + x.slice(1); }).join(' ');
+    if (ten) { // có tên: lần đầu gọi "chị Hạnh", các lần sau chỉ "chị"
+      var lan = 0, Xh = xh.charAt(0).toUpperCase() + xh.slice(1);
+      s = s.replace(/[\u0001\u0002]/g, function (c) { var hoa = c === '\u0002'; lan++; return (hoa ? Xh : xh) + (lan === 1 ? ' ' + ten : ''); });
+    }
+    return s;
   }
 
   /* kho: {muc:[...]}; nhap: true để hiện cả mục chưa duyệt */
-  function ghep(chart, kho, nhap) {
+  function ghep(chart, kho, nhap, opt) {
+    var ten = opt && opt.ten ? String(opt.ten).trim().split(/\s+/).pop() : '';
     var muc = (kho && kho.muc || []).filter(function (m) { return m.duyet || nhap; });
     var phan1 = THU_TU.map(function (palace) {
       var h = cungCua(chart, palace), list = [];
@@ -583,7 +589,7 @@
         if (m.van_chung == null || !(m.duyet_moi || nhap)) return m;
         var hh = h;
         if (m.muon) { var idDoi2 = ((h.id + 5) % 12) + 1; for (var k2 in chart.houses) if (chart.houses[k2].id === idDoi2) hh = chart.houses[k2]; }
-        return Object.assign({}, m, { van: vanMoi(m, hh, chart), van_nhap: !m.duyet_moi, van_can: null });
+        return Object.assign({}, m, { van: vanMoi(m, hh, chart, ten), van_nhap: !m.duyet_moi, van_can: null });
       }).filter(function (m) { return m.van !== ''; }); // văn mới rỗng (không câu nào khớp lá số) → không hiện
       return { cung: palace, chi: h ? h.chi : '', muc: list };
     });

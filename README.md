@@ -55,6 +55,7 @@ Web xem lá số Tử Vi, ưu tiên dùng trên điện thoại, mở nhanh, kh�
 | `assets/app.js`, `assets/app.css` | Xử lý hiển thị và giao diện |
 | `assets/am-lich.js` | Đổi dương ↔ âm lịch |
 | `assets/an-sao.js` | An sao lá số |
+| `assets/thuat-ngu.js` | Giải thích thuật ngữ cho người mới (chạm chữ gạch chấm) và nghĩa đời thường của 12 cung |
 | `assets/sao-luu.js` | Hạn và sao lưu theo ngày xem (web + bot) |
 | `bot-gas/` | Bot Telegram trên Google Apps Script + Google Sheet |
 | `tests/kiem-tra.js` | Kiểm tra tự động: `node tests/kiem-tra.js` |

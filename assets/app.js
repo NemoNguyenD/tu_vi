@@ -82,6 +82,7 @@
   /* ---------- hiển thị ---------- */
   function renderTop() {
     var ch = chart();
+    $('formSum').textContent = st.mode === 'nhap' ? '✏️ Sửa ngày giờ sinh' : 'Lập lá số theo ngày giờ sinh';
     $('subject').textContent = st.mode === 'nhap'
       ? ch.gender + ' · ' + ch.solar + ' dương lịch · ' + ch.lunar + ' âm lịch'
       : 'Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh';
@@ -117,7 +118,8 @@
       html += '<button type="button" class="' + cls + '" data-c="' + id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + '" aria-label="Cung ' + esc(h.palace) + ' tại ' + CHI[id] + '">' +
         '<span class="hd"><span>' + CHI[id] + '</span><span>' + esc(h.daivan) + '</span></span>' +
         '<span class="pal' + (h.palace === 'Mệnh' ? ' menh' : '') + '">' + esc(h.palace) + (h.is_than ? ' <small>(Thân)</small>' : '') + '</span>' +
-        (mains.length ? mains.map(function (s) { return '<span class="ms">' + esc(s.name) + bTag(s) + '</span>'; }).join('') : '<span class="vcd">VCD</span>') +
+        '<span class="pal-y">' + esc(NGAN[h.palace] || '') + '</span>' +
+        (mains.length ? mains.map(function (s) { return '<span class="ms">' + esc(s.name) + bTag(s) + '</span>'; }).join('') : '<span class="vcd">Vô chính diệu</span>') +
         (ls.length ? '<span class="ms" style="font-weight:600">' + esc(ls[0].name) + '</span>' : '') +
         (hoa.length ? '<span>' + hoaBadges(hoa) + '</span>' : '') +
         '<span class="ext">' + (cats.length ? '<span class="c">' + esc(cats.join(', ')) + '</span><br>' : '') + (sats.length ? '<span class="s">' + esc(sats.join(', ')) + '</span>' : '') + '</span>' +
@@ -141,7 +143,7 @@
     var ch = chart(), d = $('detail');
     if (!st.cung) { d.innerHTML = '<h2>Chọn một cung</h2><p class="empty">Chạm vào một ô trên lá số để xem đầy đủ sao và luận giải. Các ô tô nhạt là tam phương tứ chính.</p>'; return; }
     var id = st.cung, h = houseById(ch, id), hoa = hoaIn(ch, id), hl = hoaDiff(ch) ? ' (cách ' + st.hoa + ')' : '';
-    var html = '<h2>' + esc(h.palace) + ' · ' + CHI[id] + '</h2>' +
+    var html = '<h2>' + esc(h.palace) + ' · ' + CHI[id] + '</h2>' + (TN.CUNG[h.palace] ? '<p class="y-nghia">Cung này nói về: <b>' + esc(TN.CUNG[h.palace]) + '</b></p>' : '') +
       '<div class="meta">Giờ ' + esc(ch.hour) + ' · Đại hạn ' + esc(h.daivan) + (h.tieuhan ? ' · Tiểu hạn năm ' + esc(h.tieuhan) : '') + (h.is_than ? ' · Thân cư' : '') + (h.tuan ? ' · Tuần' : '') + (h.triet ? ' · Triệt' : '') +
       ' · Đối cung ' + esc(houseById(ch, mod12(id + 6)).palace) + ' (' + CHI[mod12(id + 6)] + ')</div>' +
       '<div class="nav2"><button type="button" data-step="-1">‹ Cung trước</button><button type="button" data-step="1">Cung sau ›</button></div>';
@@ -150,14 +152,14 @@
       var ss = starsOf(h, g[1]);
       if (g[0] === 'Chính tinh') {
         html += '<div class="grp"><h3>Chính tinh</h3>' + (ss.length ? '<div class="list">' + ss.map(function (s) {
-          return '<span class="st main">' + esc(s.name) + (s.brightness ? ' <span class="b ' + esc(s.brightness) + '">' + esc(BR[s.brightness] || s.brightness) + '</span>' : '') + '</span>';
+          return '<span class="st main">' + TN.gan(esc(s.name)) + (s.brightness ? ' <span class="b ' + esc(s.brightness) + '">' + esc(BR[s.brightness] || s.brightness) + '</span>' : '') + '</span>';
         }).join('') + '</div>' : '<span class="empty">Vô chính diệu (VCD)</span>') + '</div>';
         if (hoa.length) { html += '<div class="grp"><h3>Tứ Hóa' + hl + '</h3>' + hoaBadges(hoa) + '</div>'; hoaShown = true; }
         return;
       }
       if (!ss.length) return;
       html += '<div class="grp"><h3>' + g[0] + '</h3><div class="list">' + ss.map(function (s) {
-        return '<span class="st ' + g[1][0] + '">' + esc(s.name) + (s.brightness ? ' <span class="b ' + esc(s.brightness) + '">' + esc(BR[s.brightness] || s.brightness) + '</span>' : '') + '</span>';
+        return '<span class="st ' + g[1][0] + '">' + TN.gan(esc(s.name)) + (s.brightness ? ' <span class="b ' + esc(s.brightness) + '">' + esc(BR[s.brightness] || s.brightness) + '</span>' : '') + '</span>';
       }).join('') + '</div></div>';
     });
     // Sao thuận / sao bất lợi: phân loại theo bảng loại sao của lasotuvi (loại < 10 là sao tốt)
@@ -168,15 +170,13 @@
       '<p><b class="ko">Sao bất lợi:</b> ' + (batLoi.length ? esc(batLoi.join(', ')) : '—') + '</p>' +
       '</div>';
     html += '<div class="lg"><h3>Luận giải</h3>';
-    var key = notesKey(ch);
-    if (key && !notes) html += '<p class="empty">Đang tải luận giải…</p>';
+    if (!kho) html += '<p class="empty">Đang tải luận giải…</p>';
     else {
-      var n = key && notes[key] && notes[key][h.palace];
-      if (!n) html += '<p class="empty">Chưa có dữ liệu.</p>';
-      else {
-        html += '<p>' + esc(n.text) + '</p>' + (n.base ? '<p class="base">' + esc(n.base) + '</p>' : '');
-      }
+      var lgP = window.LuanGiai.ghep(engChart(), kho, st.nhap, { ten: tenNguoi() }).phan1.filter(function (p) { return p.cung === h.palace; })[0];
+      html += lgP && lgP.muc.length ? lgP.muc.map(function (m) { return vanHtml(m); }).join('') : '<p class="empty">Sách không có đoạn luận riêng cho các sao ở cung này.</p>';
     }
+    var key = notesKey(ch), n = key && notes && notes[key] && notes[key][h.palace];
+    if (n) html += '<details class="lg-old"><summary>Phân tích theo lá số mẫu (repo gốc)</summary><p>' + esc(n.text) + '</p>' + (n.base ? '<p class="base">' + esc(n.base) + '</p>' : '') + '</details>';
     d.innerHTML = html + '</div>';
   }
 
@@ -201,7 +201,7 @@
       var cls = 'fc' + (sel === id ? ' sel' : '') + (tp[id] ? ' tp' : '') + (id === han.tieu_han ? ' th' : '');
       html += '<button type="button" class="' + cls + '" data-c="' + id + '" style="grid-row:' + p[0] + ';grid-column:' + p[1] + '">' +
         '<span class="fh"><span class="fcc">' + esc(h.can) + ' ' + CHI[id] + '<br><i>' + esc(h.hanh) + '</i></span>' +
-        '<span class="fp">' + esc(h.palace.toUpperCase()) + (h.is_than ? ' <small>&lt;THÂN&gt;</small>' : '') + '</span>' +
+        '<span class="fp">' + esc(h.palace.toUpperCase()) + (h.is_than ? ' <small>&lt;THÂN&gt;</small>' : '') + '<i class="fp-y">' + esc(NGAN[h.palace] || '') + '</i></span>' +
         '<span class="fd">' + h.daivan + '<br><i>Th.' + thang[id] + '</i></span></span>' +
         '<span class="fm">' + (mains.length ? mains.map(function (s) { return '<span class="' + hClass(s.name) + '">' + esc(s.name.toUpperCase()) + (s.brightness ? ' (' + esc(s.brightness) + ')' : '') + '</span>'; }).join('') : '<span class="vcd">Vô chính diệu</span>') + '</span>' +
         '<span class="fs"><span class="ft">' + col(false) + '</span><span class="fx">' + col(true) + '</span></span>' +
@@ -213,6 +213,7 @@
       var a = POS[x[1][0]], b = POS[x[1][1]], top, left;
       if (a[1] === b[1]) { top = Math.max(a[0], b[0]) - 1; left = a[1] - 0.5; }
       else { top = a[0] - 0.5; left = Math.max(a[1], b[1]) - 1; }
+      if (a[1] === b[1]) left = a[1] - 1 + 0.74; // ranh ngang: đặt về phía phải ô, tránh tên cung ở giữa
       html += '<span class="tt-bar" style="top:' + (top * 25) + '%;left:' + (left * 25) + '%">' + x[0] + '</span>';
     });
     // đường tam phương tứ chính từ cung Mệnh
@@ -236,31 +237,53 @@
       '</table></div>';
     $('board').innerHTML = html;
     $('legend').hidden = false;
+    $('legend').className = 'legend';
     $('legend').innerHTML = '<span><b class="hh">M</b>: Miếu <b class="hh">V</b>: Vượng <b class="hh">Đ</b>: Đắc <b class="hh">B</b>: Bình <b class="hh">H</b>: Hãm</span>' +
-      '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH: tiểu hạn · Th.: tháng hạn năm xem</span>';
+      '<span><i class="sw k"></i>Kim <i class="sw m"></i>Mộc <i class="sw t"></i>Thủy <i class="sw h"></i>Hỏa <i class="sw o"></i>Thổ · TH.: cung tiểu hạn năm xem · Th.: tháng hạn năm xem (tháng âm) · Số góc phải: tuổi bắt đầu đại hạn</span>';
   }
 
+
+  var TN = window.ThuatNgu || { gan: function (x) { return x; }, CUNG: {}, nghia: function () { return ''; } };
+  var NGAN = { 'Mệnh': 'bản thân', 'Phụ Mẫu': 'cha mẹ', 'Phúc Đức': 'phúc phần', 'Điền Trạch': 'nhà cửa', 'Quan Lộc': 'công việc', 'Nô Bộc': 'bạn bè',
+    'Thiên Di': 'ra ngoài', 'Tật Ách': 'sức khỏe', 'Tài Bạch': 'tiền bạc', 'Tử Tức': 'con cái', 'Phu Thê': 'vợ chồng', 'Huynh Đệ': 'anh em' };
+  function tenNguoi() { var e = $('ten'); return e ? e.value.trim() : ''; }
+  /* tách văn thành câu; câu bắt đầu "Tuy nhiên" tô nhẹ để dễ thấy điều cần lưu ý */
+  function vanHtml(m) {
+    var t = (m.van || m.van_mau) + (m.van_can ? ' ' + m.van_can : '');
+    var cau = t.match(/[^.!?]+[.!?]+(\s|$)|[^.!?]+$/g) || [t];
+    var body = cau.map(function (c) {
+      c = c.trim(); if (!c) return '';
+      var x = TN.gan(esc(c));
+      return /^(Tuy nhiên|Tuy vậy)/.test(c) ? '<span class="lg-warn">⚠ ' + x + '</span>' : x;
+    }).join(' ');
+    return '<div class="lg-item' + (m.duyet && !m.van_nhap ? '' : ' draft') + '"><p>' + (m.muon ? '<span class="tag-muon">' + esc(m.muon) + '</span> ' : '') + body + (m.duyet && !m.van_nhap ? '' : ' <span class="tag-draft">nháp</span>') + '</p></div>';
+  }
 
   /* ---------- luận giải chi tiết (kho văn mẫu) ---------- */
   function renderLuanGiai() {
     var box = $('lgBody');
     if (!kho) { box.innerHTML = '<p class="empty">Đang tải…</p>'; return; }
-    var r = window.LuanGiai.ghep(engChart(), kho, st.nhap), html = '';
+    var r = window.LuanGiai.ghep(engChart(), kho, st.nhap, { ten: tenNguoi() }), html = '';
     if (st.nhap) html += '<p class="lg-draft">Đang xem cả bản nháp chưa duyệt.</p>';
-    var doan = function (m) {
-      return '<div class="lg-item' + (m.duyet ? '' : ' draft') + '"><p>' + (m.muon ? '<span class="tag-muon">' + esc(m.muon) + '</span> ' : '') + esc(m.van || m.van_mau) + (m.van_can ? ' ' + esc(m.van_can) : '') + (m.duyet && !m.van_nhap ? '' : ' <span class="tag-draft">nháp</span>') + '</p></div>';
+    var doan = vanHtml;
+    var khoi = function (tieuDe, muc, id) {
+      return '<section class="lg-cung" id="' + id + '"><h4>' + tieuDe + '</h4>' + (muc.length ? muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</section>';
     };
-    var khoi = function (tieuDe, muc) {
-      return '<section class="lg-cung"><h4>' + tieuDe + '</h4>' + (muc.length ? muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</section>';
-    };
+    html += '<nav class="lg-nav" aria-label="Đi tới cung">' + r.phan1.map(function (p, i) { return '<a href="#lgc' + i + '">' + esc(p.cung) + ' <small>' + esc(NGAN[p.cung] || '') + '</small></a>'; }).join('') + '<a href="#lgp2">Theo chủ đề</a></nav>';
     html += '<h3 class="lg-part">Phần 1 · Luận 12 cung</h3>';
-    r.phan1.forEach(function (p, i) { html += khoi((i + 1) + '. Cung ' + esc(p.cung) + ' <small>(' + esc(p.chi) + ')</small>', p.muc); });
-    html += '<h3 class="lg-part">Phần 2 · Theo chủ đề</h3>';
-    r.phan2.forEach(function (p, i) { html += khoi((i + 1) + '. ' + esc(p.chu_de), p.muc); });
+    r.phan1.forEach(function (p, i) { html += khoi((i + 1) + '. Cung ' + esc(p.cung) + (TN.CUNG[p.cung] ? ' — ' + esc(TN.CUNG[p.cung]) : '') + ' <small>(' + esc(p.chi) + ')</small>', p.muc, 'lgc' + i); });
+    html += '<h3 class="lg-part" id="lgp2">Phần 2 · Theo chủ đề</h3>';
+    r.phan2.forEach(function (p, i) { html += khoi((i + 1) + '. ' + esc(p.chu_de), p.muc, 'lgt' + i); });
     box.innerHTML = html;
   }
 
-  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); $('legend').hidden = true; } renderDetail(); renderLuanGiai(); }
+  function legendGon() {
+    $('legend').hidden = false;
+    $('legend').className = 'legend gon';
+    $('legend').innerHTML = '<span>Độ sáng chính tinh: <b class="g">M</b> Miếu · <b class="g">V</b> Vượng · <b>Đ</b> Đắc · <b>B</b> Bình · <b class="x">H</b> Hãm</span>' +
+      '<span>Số góc phải: tuổi bắt đầu đại hạn · Ô viền vàng: cung đang xem · Ô nền kem: tam phương tứ chính của cung đó · Vô chính diệu: cung không có chính tinh</span>';
+  }
+  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); legendGon(); } renderDetail(); renderLuanGiai(); }
 
   /* ---------- form ---------- */
   function initForm() {
@@ -282,6 +305,7 @@
       if (st.mode !== 'nhap') return;
       st.cung = custom.menh; st.hoa = 'A'; render();
       if (window.innerWidth < 1000) $('formBox').open = false;
+      $('cachDoc').open = false;
       if (window.innerWidth < 1000) $('board').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
@@ -309,7 +333,27 @@
     render();
   });
   $('namXem').addEventListener('change', function () { st.nx = +this.value; render(); });
-  $('ten').addEventListener('input', function () { if (st.view === 'day') renderFull(); });
+  var henTen = null;
+  $('ten').addEventListener('input', function () {
+    if (st.view === 'day') renderFull();
+    clearTimeout(henTen); henTen = setTimeout(function () { renderDetail(); renderLuanGiai(); }, 300);
+  });
+  // D: chạm thuật ngữ → hộp giải thích
+  function moGl(el) {
+    var p = $('glPop'), k = el.getAttribute('data-gl'), r = el.getBoundingClientRect();
+    p.innerHTML = '<b>' + esc(k) + '</b><br>' + esc(TN.nghia(k)) ;
+    p.hidden = false;
+    var w = Math.min(300, window.innerWidth - 16);
+    p.style.width = w + 'px';
+    p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX)) + 'px';
+    p.style.top = (r.bottom + window.scrollY + 6) + 'px';
+  }
+  document.addEventListener('click', function (e) {
+    var g2 = e.target.closest('.gl');
+    if (g2) { e.preventDefault(); e.stopPropagation(); moGl(g2); return; }
+    if (!e.target.closest('#glPop')) $('glPop').hidden = true;
+  }, true);
+  document.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('gl')) { e.preventDefault(); moGl(e.target); } if (e.key === 'Escape') $('glPop').hidden = true; });
   var viewTruocIn = null;
   // nút Ẩn/Hiện luận giải: đang hiện thì in kèm, đang ẩn thì không in
   $('btnLg').addEventListener('click', function () {
@@ -327,14 +371,14 @@
 
   function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); }); }
   readHash(); initForm();
-  if (st.mode === 'nhap') { $('formBox').open = true; compute(); }
+  if (st.mode === 'nhap') { $('formBox').open = window.innerWidth >= 1000; $('cachDoc').open = false; compute(); }
   load('data/laso-19012001.json').then(function (d) {
     charts = d;
     if (!st.cung) st.cung = chart().menh;
     render();
     return load('data/luan-giai-19012001.json');
   }).then(function (n) { notes = n.notes; renderDetail(); return load('data/luan-giai/van-mau.json'); })
-    .then(function (k) { kho = k; renderLuanGiai(); })
+    .then(function (k) { kho = k; renderLuanGiai(); renderDetail(); })
     .catch(function (err) { $('board').innerHTML = '<p class="err">Không tải được dữ liệu: ' + esc(err.message) + '</p>'; });
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');

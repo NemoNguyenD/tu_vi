@@ -15,11 +15,23 @@
 <header class="top">
   <h1>Tử Vi · Lá số</h1>
   <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
+  <details class="cach-doc" id="cachDoc" open><summary>Cách đọc lá số (cho người mới)</summary>
+    <ol>
+      <li>Nhập ngày giờ sinh (và họ tên nếu muốn) rồi bấm <b>Lập lá số</b>.</li>
+      <li>Đọc phần <b>Luận giải chi tiết</b> bên dưới: mỗi cung nói về một mặt đời sống (ghi kèm, ví dụ Tài Bạch — tiền bạc); câu có <b>⚠</b> là điều cần lưu ý.</li>
+      <li>Chạm vào <span class="gl-mau">chữ gạch chấm</span> để xem giải thích thuật ngữ. Chạm vào một ô trên lá số để xem sao và luận giải của cung đó.</li>
+    </ol>
+    <p class="hint">Nội dung diễn giải theo sách Tử Vi cổ, chỉ để tham khảo văn hóa.</p>
+  </details>
 </header>
+<div id="glPop" class="gl-pop" role="tooltip" hidden></div>
 
 <details class="form-box" id="formBox">
-  <summary>Lập lá số theo ngày giờ sinh</summary>
+  <summary id="formSum">Lập lá số theo ngày giờ sinh</summary>
   <form id="f" autocomplete="off">
+    <div class="row">
+      <label class="ten-l">Họ tên <small>(không bắt buộc, không lưu)</small><input id="ten" class="ten" type="text" maxlength="40" placeholder="vd: Nguyễn Hồng Hạnh" autocomplete="off"></label>
+    </div>
     <div class="row">
       <label>Ngày<input name="d" type="number" inputmode="numeric" min="1" max="31" required></label>
       <label>Tháng<input name="m" type="number" inputmode="numeric" min="1" max="12" required></label>
@@ -63,7 +75,6 @@
       <button type="button" data-hoa="B" role="radio">Cách B</button>
     </span>
   </span>
-  <input id="ten" class="ten" type="text" maxlength="40" placeholder="Họ tên (để in, không lưu)" autocomplete="off">
   <button type="button" class="btn ghost" id="btnIn">In / Lưu PDF</button>
 </div>
 
@@ -88,6 +99,7 @@
 <script src="assets/an-sao.js" defer></script>
 <script src="assets/sao-luu.js" defer></script>
 <script src="assets/luan-giai.js" defer></script>
+<script src="assets/thuat-ngu.js" defer></script>
 <script src="assets/app.js" defer></script>
 </body>
 </html>

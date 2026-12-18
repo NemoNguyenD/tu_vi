@@ -44,5 +44,16 @@ t(!khongHien.length, 'nhánh không bao giờ hiện: ' + khongHien.join(', '));
 const c0 = AS.lapLaSo({ d: 21, m: 1, y: 1970, h: 16, mi: 0, nam: true });
 const r0 = LG.ghep(c0, kho, false).phan1[0].muc.find(m => m.id === 'D1-001');
 t(r0 && (r0.van ? !!r0.duyet_moi : true), 'chưa duyệt → web thường hiện văn cũ');
+// 4. gọi tên: lần đầu "chị Hạnh", sau đó "chị"
+const hanh = AS.lapLaSo({ d: 24, m: 7, y: 2001, h: 16, mi: 12, nam: false });
+const rt = LG.ghep(hanh, kho, false, { ten: ' Nguyễn Hồng Hạnh ' }).phan1[0].muc[0].van;
+t(/chị Hạnh/.test(rt) && (rt.match(/Hạnh/g) || []).length === 1 && !/[\u0001\u0002]/.test(rt), 'gọi tên 1 lần/đoạn: ' + rt.slice(0, 80));
+t(!/Hạnh/.test(LG.ghep(hanh, kho, false).phan1[0].muc[0].van), 'không nhập tên thì không có tên');
+// 5. thuật ngữ
+const TN = require('../assets/thuat-ngu.js') || globalThis.ThuatNgu;
+const TNg = globalThis.ThuatNgu;
+const gx = TNg.gan('Tuy nhiên trong tam phương cung Mệnh có Linh Tinh và Linh Tinh');
+t((gx.match(/data-gl="Linh Tinh"/g) || []).length === 1 && /data-gl="tam phương"/.test(gx) && /data-gl="cung Mệnh"/.test(gx), 'gắn thuật ngữ, mỗi từ 1 lần');
+t(Object.keys(TNg.CUNG).length === 12 && Object.values(TNg.TU).every(v => v.length > 5), 'đủ 12 cung, giải thích không rỗng');
 console.log(`KẾT QUẢ VĂN MỚI: ${pass} đạt, ${fail} lỗi (${moi.length} mục viết lại)`);
 process.exit(fail ? 1 : 0);
