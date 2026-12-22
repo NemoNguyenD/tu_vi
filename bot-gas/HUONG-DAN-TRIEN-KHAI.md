@@ -45,7 +45,7 @@ Quên token: gõ `/mybots` → chọn bot → **API Token**. Lộ token: **API T
 1. Trong Sheet vừa tạo: menu **Extensions (Tiện ích mở rộng) → Apps Script**. Một tab mới mở ra.
 2. Bấm vào tên **Untitled project** ở góc trên → đổi thành `tuvi-bot` → **Rename**.
 3. Trong file `Code.gs` đang mở: `Ctrl+A` → `Delete` để xoá đoạn `function myFunction()...` mặc định.
-4. Dán toàn bộ nội dung `bot-gas/dist/Code.gs` (khoảng 70 KB, hơn 1.000 dòng).
+4. Dán toàn bộ nội dung `bot-gas/dist/Code.gs` (khoảng 90 KB, khoảng 1.260 dòng).
 5. Bấm biểu tượng 💾 **Save** (hoặc `Ctrl+S`). Không có dòng báo đỏ là được.
 
 ---
@@ -115,7 +115,7 @@ Quên token: gõ `/mybots` → chọn bot → **API Token**. Lộ token: **API T
    ✅ Đã nối webhook (chế độ trả lời ngay)
    ✅ Đã đặt menu lệnh
    ✅ Đã hẹn bản tin: mỗi ngày trong khung 19h–20h (múi giờ Asia/Ho_Chi_Minh)
-   ✅ Đọc được kho luận giải: 398 mục
+   ✅ Kho câu vận hạn: 32 câu (nhúng sẵn trong Code.gs)
    ```
 4. Mở lại tab Google Sheet: đã có tab **DangKy** (có dòng tiêu đề) và **NhatKy**.
 
