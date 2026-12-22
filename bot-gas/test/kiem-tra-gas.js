@@ -162,15 +162,14 @@ t(ds().length === 3, 'bỏ qua dòng trống: ' + ds().length);
 calls = [];
 hook(msg(7, '/tuannay'));
 s = last('sendMessage').body.text;
-t(/BẢN TIN TUẦN/.test(s) && /thuộc Tháng \d+ \(\S+ \S+\) · cung|Từ \d\d\/\d\d: Tháng/.test(s) && /Đại vận \d+–\d+ tuổi/.test(s) && /(Thuận|Bình|Khó)/.test(s) && !/\{/.test(s), '/tuannay: nhắc ngắn tháng + đại vận + năm');
+t(/^📅 TUẦN \d\d\/\d\d – \d\d\/\d\d\/\d{4} \(/.test(s) && /10 năm: (Thuận|Bình|Khó) · \S+ Năm: (Thuận|Bình|Khó) · \S+ Tháng: /.test(s) && /👉 Tuần này/.test(s) && !/\{/.test(s), '/tuannay: mức 10 năm, năm, tháng + tổng kết');
 t(s.split('\n').filter(l => l.startsWith('👤')).length === 1 && s.split('👤')[1].split('\n\n')[0].trim().split('\n').length <= 3, '/tuannay ngắn (≤3 dòng/người + chú thích)');
 hook(nut(7, 'tb|thang', 5));
 s = last('sendMessage').body.text;
-t(/BẢN TIN THÁNG/.test(s) && /Năm \S+ \S+ · \d+ tuổi/.test(s) && !/Chính tinh cung tháng/.test(s) && /^• /m.test(s) && !/\{/.test(s), 'nút Tháng này: đại vận, năm, tháng + lý do, bỏ dòng chính tinh');
-t(/👉 Tổng kết: /.test(s) && s.trim().endsWith('🔮 Thầy Đạt đã xem (chi phí 500k)') && !/Tử Vi Nghiệm Lý/.test(s), 'tổng kết + dòng cuối mới, không ghi tên sách');
-t(s.indexOf('Đại vận') < s.indexOf('Năm ') && s.indexOf('Năm ') < s.indexOf('Tháng ') && s.indexOf('Tháng ') < s.indexOf('👉'), 'thứ tự đại vận → năm → tháng → tổng kết');
-t(/Can (năm|tháng) \S+ (\(|cùng)|Can tuổi \S+ \(/.test(s) && /cung [^\n]+ \((bản thân|cha mẹ|phúc phần|nhà cửa|công việc|bạn bè|ra ngoài|sức khỏe|tiền bạc|con cái|vợ chồng|anh em)\)/.test(s), 'M1 tên can + M2 nghĩa cung');
-t(/Cung tháng (có|không có)/.test(s), 'M4 dòng sát tinh cung tháng');
+t(/^🌙 THÁNG \d+ ÂM LỊCH · năm \S+ \S+/.test(s) && /Năm \S+ \S+ \(\d+ tuổi âm\): (THUẬN|BÌNH|KHÓ)/.test(s) && !/Chính tinh|cung /.test(s) && /^• /m.test(s) && !/\{/.test(s), 'nút Tháng này: 10 năm, năm, tháng + lý do ngắn, không thuật ngữ cung');
+t(/👉 (Nền 10 năm|Chưa vào)/.test(s) && s.trim().endsWith('🔮 Thầy Đạt đã xem (chi phí 500k)') && !/Tử Vi Nghiệm Lý/.test(s), 'tổng kết + dòng cuối mới, không ghi tên sách');
+t(s.indexOf('10 năm này') < s.indexOf(' Năm ') && s.indexOf(' Năm ') < s.indexOf(' Tháng ') && s.indexOf(' Tháng ') < s.indexOf('👉'), 'thứ tự 10 năm → năm → tháng → tổng kết');
+t(/(có sao xấu|không có sao xấu đáng ngại)/.test(s) && /👉 Nền 10 năm|👉 Chưa vào đại vận/.test(s), 'tháng có dòng sao xấu + tổng kết 3 phần');
 hook(nut(12, 'tb|thang', 5));
 t(/chưa đăng ký/.test(last('answerCallbackQuery').body.text), 'nút của người chưa đăng ký');
 hook(msg(7, '/ds'));
@@ -200,10 +199,10 @@ calls = []; hook(m2(30, '/thangnay'));
 let kb = last('sendMessage').body.reply_markup;
 t(/Chọn người/.test(last('sendMessage').body.text) && kb.inline_keyboard.flat().map(b => b.text).join(',') === 'Bố,Mẹ', 'nhiều người → nút chọn người');
 hook(m2(30, '/thangnay mẹ'));
-t(/👤 Mẹ \(Nữ/.test(last('sendMessage').body.text), '/thangnay <tên> → đúng người');
+t(/👤 Mẹ · Nữ/.test(last('sendMessage').body.text), '/thangnay <tên> → đúng người');
 hook(m2(30, '/namnay Bố'));
 s = last('sendMessage').body.text;
-t(/BẢN TIN NĂM/.test(s) && /👤 Bố/.test(s) && /👉 Tổng kết/.test(s) && /🔮 Thầy Đạt/.test(s), '/namnay <tên>');
+t(/^🎆 NĂM \S+ \S+ \d{4}/.test(s) && /👤 Bố/.test(s) && /👉 /.test(s) && /🔮 Thầy Đạt/.test(s), '/namnay <tên>');
 calls = []; hook({ callback_query: { id: 'x1', from: { id: 31 }, data: 'p|30|thang|1', message: { message_id: 5, chat: { id: G2 } } } });
 t(last('answerCallbackQuery').body.show_alert && !last('sendMessage'), 'người khác bấm nút chọn → cảnh báo');
 hook({ callback_query: { id: 'x2', from: { id: 30 }, data: 'p|30|thang|1', message: { message_id: 5, chat: { id: G2 } } } });
@@ -223,6 +222,19 @@ kb = last('sendMessage').body.reply_markup;
 t(kb.inline_keyboard.flat().some(b => b.callback_data === 'p|30|huy|all'), '/huy nhiều người → có nút Xóa tất cả');
 hook({ callback_query: { id: 'x3', from: { id: 30 }, data: 'p|30|huy|all', message: { message_id: 6, chat: { id: G2 } } } });
 t(cua30().length === 0, 'Xóa tất cả');
+
+// 6c. câu chữ bản tin ngắn: 300 lá số ngẫu nhiên × tháng/năm/tuần không sót chữ, không câu rỗng
+{
+  let loiCau = 0, mau = '';
+  for (let i = 0; i < 300; i++) {
+    const r = { ten: 'T' + i, nam: i % 2 === 0, d: 1 + (i * 7) % 28, m: 1 + (i * 5) % 12, y: 1940 + (i * 13) % 85, h: (i * 3) % 24, mi: null, am: i % 5 === 0, leap: false };
+    const y0 = 2026 + (i % 3), jd = vm.runInContext(`nowVN(Date.UTC(${y0}, ${i % 12}, 15, 5)).jd`, ctx);
+    ctx.__r = r;
+    const txt = vm.runInContext(`(function(){ var a = thangAmChua(${jd}), w = [${jd}, ${jd + 6}]; return [banTinMot(__r,'thang',a[0],a[1],true,true), banTinMot(__r,'nam',${y0},null,true,true), banTinMot(__r,'tuan',w[0],w[1],true,true)].join('\\n'); })()`, ctx);
+    if (/undefined|NaN|\{|• \.|• $|Lỗi lập lá số|: \.|– \./m.test(txt)) { loiCau++; mau = mau || txt; }
+  }
+  t(loiCau === 0, 'câu bản tin ngắn đủ chữ (300 lá số): ' + loiCau + ' lỗi\n' + mau.slice(0, 600));
+}
 
 // 7. chống trùng (Telegram gửi lại cùng update_id)
 calls = [];
@@ -246,13 +258,13 @@ dkRows().push(...nhom);
 const CN = Date.UTC(2026, 11, 20, 12, 0); // Chủ nhật 20/12/2026 19h VN
 calls = [];
 vm.runInContext(`chayBanTin(getEnv(), ${CN})`, ctx);
-t(!calls.some(c => /BẢN TIN TUẦN/.test(c.body.text || '')), 'Chủ nhật: không còn tự gửi bản tin tuần');
+t(!calls.some(c => /📅 TUẦN/.test(c.body.text || '')), 'Chủ nhật: không còn tự gửi bản tin tuần');
 calls = []; sleepMs = 0;
 let con = vm.runInContext(`chayBanTin(getEnv(), ${CN}, 'tuan')`, ctx);
 const guiNhom = calls.filter(c => c.body.chat_id === -2002);
-t(con === 0 && guiNhom.length === 8 && /BẢN TIN TUẦN 21\/12\/2026/.test(guiNhom[0].body.text), 'bản tin tuần: 1 tiêu đề + 7 người');
-t(guiNhom.slice(1).every(c => /Đại vận|Chưa vào đại vận|Năm /.test(c.body.text) && !/^• /m.test(c.body.text)), 'bản tin tuần nhóm: nhắc ngắn, không có lý do chi tiết');
-t(calls.some(c => c.body.chat_id === G && /BẢN TIN TUẦN/.test(c.body.text)), 'nhóm khác cũng nhận');
+t(con === 0 && guiNhom.length === 8 && /📅 TUẦN 21\/12 – 27\/12\/2026/.test(guiNhom[0].body.text), 'bản tin tuần: 1 tiêu đề + 7 người');
+t(guiNhom.slice(1).every(c => /Năm: /.test(c.body.text) && !/^• /m.test(c.body.text)), 'bản tin tuần nhóm: nhắc ngắn, không có lý do chi tiết');
+t(calls.some(c => c.body.chat_id === G && /📅 TUẦN/.test(c.body.text)), 'nhóm khác cũng nhận');
 t(sleepMs >= 3000 * 7, 'nghỉ ~3s giữa các tin cùng nhóm: ' + sleepMs);
 calls = [];
 vm.runInContext(`chayBanTin(getEnv(), ${CN + 600e3})`, ctx);
@@ -262,7 +274,7 @@ vm.runInContext(`chayBanTin(getEnv(), ${Date.UTC(2026, 11, 21, 12, 0)})`, ctx);
 t(calls.length === 0, 'thứ Hai thường → không gửi');
 calls = [];
 vm.runInContext(`chayBanTin(getEnv(), ${Date.UTC(2027, 0, 7, 12, 0)})`, ctx);
-t(calls.some(c => /BẢN TIN THÁNG 12 ÂM LỊCH/.test(c.body.text || '') && /08\/01\/2027/.test(c.body.text)), 'bản tin tháng gửi hôm trước mùng 1');
+t(calls.some(c => /🌙 THÁNG 12 ÂM LỊCH/.test(c.body.text || '') && /08\/01\/2027/.test(c.body.text)), 'bản tin tháng gửi hôm trước mùng 1');
 // hết giờ → lưu hàng đợi, hẹn chạy tiếp
 delete props.bantin_xong; calls = []; triggers = triggers.filter(x => x.fn !== 'tiepBanTin');
 const t0 = Date.UTC(2027, 1, 5, 12, 0); // tối giao thừa Đinh Mùi (Tết 06/02/2027)
@@ -270,12 +282,13 @@ con = vm.runInContext(`chayBanTin(getEnv(), ${t0}, null, { gioiHan: -1 })`, ctx)
 t(con > 0 && cacheMap.has('bantin_q') && triggers.some(x => x.fn === 'tiepBanTin' && x.kieu.after === 60e3), 'hết giờ → lưu phần còn lại + hẹn tiếp sau 1 phút');
 con = vm.runInContext(`chayBanTin(getEnv(), ${t0 + 60e3})`, ctx);
 t(con === 0 && !cacheMap.has('bantin_q') && !triggers.some(x => x.fn === 'tiepBanTin') && calls.filter(c => /👤/.test(c.body.text || '')).length === 2 * ds().length, 'chạy tiếp gửi hết (năm + tháng cho mỗi người), xóa hẹn');
-t(calls.some(c => /BẢN TIN NĂM ĐINH MÙI \(2027\)/.test(c.body.text || '') && /06\/02\/2027/.test(c.body.text)) && calls.some(c => /BẢN TIN THÁNG 1 ÂM LỊCH/.test(c.body.text || '')), 'tối giao thừa: bản tin năm + bản tin tháng Giêng');
-const namTin = calls.find(c => /👤/.test(c.body.text || '') && /Tháng (Thuận|Khó):|Bình\./.test(c.body.text));
-t(namTin && /👉 Tổng kết/.test(namTin.body.text) && !/Tháng \d+ \(\S+ \S+\) · cung [^\n]+: (Bình)/.test(namTin.body.text), 'bản tin năm: chỉ liệt kê tháng Thuận/Khó + tổng kết');
+t(calls.some(c => /🎆 NĂM ĐINH MÙI 2027/.test(c.body.text || '') && /06\/02\/2027 – 25\/01\/2028/.test(c.body.text)) && calls.some(c => /🌙 THÁNG 1 ÂM LỊCH/.test(c.body.text || '')), 'tối giao thừa: bản tin năm + bản tin tháng Giêng');
+const namTin = calls.find(c => /👤/.test(c.body.text || '') && /(Tháng thuận|Tháng khó|Cả 12 tháng)/.test(c.body.text));
+t(namTin && /👉 /.test(namTin.body.text) && /Năm nay \(\d+ tuổi âm\)/.test(namTin.body.text) && !/cung /.test(namTin.body.text), 'bản tin năm: danh sách tháng thuận/khó + tổng kết, không thuật ngữ cung');
+t(!namTin.body.text.includes('Tháng khó') || /Lý do tháng khó:\n• Tháng [\d, ]+: /.test(namTin.body.text), 'bản tin năm: lý do tháng khó gom nhóm');
 calls = [];
 ctx.thuBanTinThang();
-t(calls.some(c => /BẢN TIN THÁNG/.test(c.body.text || '')), 'hàm thử bản tin tháng');
+t(calls.some(c => /🌙 THÁNG/.test(c.body.text || '')), 'hàm thử bản tin tháng');
 
 // 10. chế độ hỏi tin mỗi phút (dự phòng)
 calls = [];

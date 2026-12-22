@@ -244,9 +244,9 @@ Mỗi người dùng Telegram đăng ký được **tối đa 10 người** tron
 
 Bản tin tự động (khung 19h–20h giờ Việt Nam): **tối hôm trước mùng 1 âm** (bản tin tháng) và **tối giao thừa** (bản tin năm, cùng tối với bản tin tháng Giêng).
 
-Nội dung bản tin, mỗi mục có mức 🔹 Thuận / ▫️ Bình / 🔻 Khó:
-- **Bản tin tháng**: đại vận 10 năm → năm (tiểu hạn) → tháng âm (can chi, cung kèm nghĩa đời thường, sao xấu ở cung tháng) → câu tổng kết. Gõ `/thangnay` thì có thêm lý do chi tiết của đại vận và năm.
-- **Bản tin năm**: đại vận, năm (lý do), các **tháng Thuận** và **tháng Khó** (mỗi tháng 1 lý do; tháng Bình không liệt kê), câu tổng kết.
-- **Tóm tắt tuần** (`/tuannay`): tối đa 3 dòng/người.
+Nội dung bản tin (viết ngắn, ít thuật ngữ; bản chi tiết có cung, sao, can chi xem trên web), mỗi mục có mức 🔹 THUẬN / ▫️ BÌNH / 🔻 KHÓ:
+- **Bản tin tháng**: 10 năm này (đại vận, tuổi âm) → năm → tháng, mỗi phần vài dòng lý do ngắn → 👉 tổng kết (nền 10 năm + năm + tháng).
+- **Bản tin năm**: mức 10 năm và năm (1 dòng mỗi phần), danh sách **tháng thuận / tháng khó** (số tháng), lý do tháng khó gom nhóm, 👉 tổng kết + gợi ý tháng nên làm việc quan trọng.
+- **Tóm tắt tuần** (`/tuannay`): 1 dòng mức (10 năm · năm · tháng) + 👉 1 câu.
 - Tháng Giêng luôn ở cung Dần; tháng nhuận: 15 ngày đầu tính như tháng trước, từ ngày 16 như tháng sau.
 - Dòng cuối mọi bản tin: `🔮 Thầy Đạt đã xem (chi phí 500k)`.

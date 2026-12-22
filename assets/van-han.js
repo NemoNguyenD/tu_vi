@@ -110,8 +110,8 @@
     else if (xung) ly.push({ ma: 'xung' });
     if (pha) ly.push({ ma: 'pha' });
     var na = AS.napAm(chart.can_nam, chart.chi_nam), nx = AS.napAm(canX, chiX), qn = quanHe(nx.hanh, na.hanh);
-    if (qn === 'sinh_xuat' || qn === 'khac_nhap') ly.push({ ma: 'nap_am_xau', a: na.ten, b: nx.ten });
-    else if (qn === 'sinh_nhap' || qn === 'dong') ly.push({ ma: 'nap_am_tot', a: na.ten, b: nx.ten });
+    if (qn === 'sinh_xuat' || qn === 'khac_nhap') ly.push({ ma: 'nap_am_xau', a: na.ten, b: nx.ten, qh: qn });
+    else if (qn === 'sinh_nhap' || qn === 'dong') ly.push({ ma: 'nap_am_tot', a: na.ten, b: nx.ten, qh: qn });
     var tuoi = lunarYear - chart.lunar_year + 1, th = null;
     for (var k in chart.houses) if (chart.houses[k].tieuhan === CHI[chiX]) th = chart.houses[k];
     return { nam: CAN[canX] + ' ' + CHI[chiX], can: canX, chi: chiX, tuoi_mu: tuoi, muc: c.muc, nhan: MUC[c.muc], ly_do: ly,
