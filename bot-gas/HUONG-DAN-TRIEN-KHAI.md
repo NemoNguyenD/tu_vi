@@ -56,6 +56,8 @@ Quên token: gõ `/mybots` → chọn bot → **API Token**. Lộ token: **API T
 2. Tích ô **Show "appsscript.json" manifest file in editor**.
 3. Kiểm tra mục **Time zone**: chọn `(GMT+07:00) Ho Chi Minh` nếu chưa đúng.
 4. Quay lại **< > Editor** → mở file `appsscript.json` vừa hiện ra → xoá hết → dán nội dung `bot-gas/dist/appsscript.json` → **Save**.
+   - File này đã khai báo sẵn **Drive API** (mục `dependencies`) và quyền `drive.file` để bot vẽ ảnh lá số cho lệnh `/laso`. Sau khi Save, menu trái **Services (Dịch vụ)** sẽ hiện **Drive**. Nếu không thấy: bấm **+** cạnh Services → **Drive API**, phiên bản **v3** → **Add**.
+   - Bot chỉ tạo file tạm (ảnh lá số) trong Drive của bạn và xoá ngay sau khi gửi.
 
 ---
 
@@ -114,8 +116,9 @@ Quên token: gõ `/mybots` → chọn bot → **API Token**. Lộ token: **API T
    ✅ Token đúng: bot @TuVi500k_bot
    ✅ Đã nối webhook (chế độ trả lời ngay)
    ✅ Đã đặt menu lệnh
-   ✅ Đã hẹn bản tin: mỗi ngày trong khung 19h–20h (múi giờ Asia/Ho_Chi_Minh)
-   ✅ Kho câu vận hạn: 32 câu (nhúng sẵn trong Code.gs)
+   ✅ Đã hẹn bản tin: mỗi ngày trong khung 19h–20h (múi giờ Asia/Ho_Chi_Minh), gửi khi hôm sau là mùng 1 âm / Tết
+   ✅ Drive API đã bật (gửi được ảnh lá số)
+   ✅ Kho câu vận hạn: 45 câu (nhúng sẵn trong Code.gs)
    ```
 4. Mở lại tab Google Sheet: đã có tab **DangKy** (có dòng tiêu đề) và **NhatKy**.
 
@@ -130,15 +133,17 @@ Nếu báo lỗi, xem mục **10. Sửa lỗi thường gặp**.
 2. Gõ `/dangky` → làm theo các bước: trả lời tin bằng ngày sinh, bấm giờ, âm/dương, giới tính → **✅ Lưu**.
    - Hoặc gõ nhanh 1 dòng: `/dangky 24/07/2001 16h12 nữ Hạnh`
 3. Mở Google Sheet → tab **DangKy** có thêm 1 dòng.
-4. Gõ `/tuannay`, `/thangnay`, `/laso`, `/ds`. Kiểm tra từng lệnh đều có trả lời.
-5. Gõ `/huy`: dòng trong Sheet bị xoá. Đăng ký lại nếu muốn nhận bản tin.
+4. Gõ `/thangnay`, `/namnay`, `/tuannay`, `/ds`. Kiểm tra từng lệnh đều có trả lời; cuối bản tin có dòng `🔮 Thầy Đạt đã xem (chi phí 500k)`.
+5. Gõ `/laso`: bot gửi **ảnh lá số (bản gọn)** hiện ngay trong chat, kèm 2 nút **Mở bản gọn** / **Mở bản đầy đủ** (mở web). Nếu chỉ có 2 nút mà không có ảnh: xem mục 10.
+6. Đăng ký thêm người khác (vd `/dangky 02/02/1960 6h nam Bố`): gõ `/thangnay` → bot hiện nút chọn người; hoặc gõ `/thangnay Bố`.
+7. Gõ `/huy Bố` (xoá 1 người) hoặc `/huy` (nhiều người → nút chọn, có **Xóa tất cả**). Đăng ký lại nếu muốn nhận bản tin.
 
 ### 9.2 Trong nhóm
 1. Thêm bot vào nhóm (bước 1.4) → trong nhóm gõ `/dangky`.
 2. Các nút bấm chỉ người gõ lệnh mới bấm được. Người khác bấm sẽ bị báo.
 
 ### 9.3 Thử bản tin tự động
-- Trong Editor chọn hàm **`thuBanTinTuan`** (hoặc `thuBanTinThang`) → **Run**.
+- Trong Editor chọn hàm **`thuBanTinThang`** (hoặc `thuBanTinNam`, `thuBanTinTuan`) → **Run**.
 - ⚠️ Hàm này gửi bản tin **cho mọi người đã đăng ký** trong mọi nhóm. Nên thử khi chỉ có bạn đăng ký.
 
 ### 9.4 Kiểm tra tình trạng bất kỳ lúc nào
@@ -156,7 +161,8 @@ Nếu báo lỗi, xem mục **10. Sửa lỗi thường gặp**.
 | Bot không trả lời | Chạy `kiemTra`. Nếu có **lỗi gần nhất** kiểu `Wrong response from the webhook: 302…` hoặc `401/403` → làm lại bước 6 (Who has access = **Anyone**), sau đó chạy `caiDat`. Vẫn lỗi → chạy hàm **`cheDoHoiTin`** (xem dưới) |
 | Bot trả lời **2 lần** cùng 1 tin | Bot đã chống trùng theo mã tin. Nếu vẫn bị, chạy **`cheDoHoiTin`** |
 | Bot báo **⚠️ Có lỗi, thử lại sau ít phút** | Xem tab **NhatKy** trong Sheet, hoặc menu trái **Executions** trong Apps Script để biết lỗi |
-| Không nhận bản tin tự động | Menu trái ⏰ **Triggers**: phải có `banTinHangNgay` (Day timer, 7pm–8pm). Không có → chạy lại `caiDat`. Bản tin tuần chỉ gửi **tối Chủ nhật**; bản tin tháng chỉ gửi **tối hôm trước mùng 1 âm** |
+| Không nhận bản tin tự động | Menu trái ⏰ **Triggers**: phải có `banTinHangNgay` (Day timer, 7pm–8pm). Không có → chạy lại `caiDat`. Bản tin tháng chỉ gửi **tối hôm trước mùng 1 âm**; bản tin năm chỉ gửi **tối giao thừa** (bản tin tuần không còn tự gửi, gõ `/tuannay` khi cần) |
+| `/laso` chỉ gửi 2 nút, không có ảnh | Chạy `caiDat` xem dòng Drive API. Chưa bật → làm lại bước 4 (Services → Drive API v3), chạy `caiDat` để cho phép quyền Drive. Đã bật mà vẫn không có ảnh → xem tab **NhatKy** (dòng "ảnh lá số") |
 | Bản tin đến lúc 19h37 chứ không đúng 19h00 | Bình thường: Google chạy trigger vào một lúc bất kỳ trong khung 19h–20h |
 
 ### Chế độ dự phòng: hỏi tin mỗi phút
@@ -195,7 +201,8 @@ Khi repo có `bot-gas/dist/Code.gs` mới:
 2. **Deploy → Manage deployments** → chọn deployment đang dùng → ✏️ (Edit) → **Version: New version** → **Deploy**.
    - Làm đúng cách này thì **link `/exec` giữ nguyên**, không phải làm lại gì thêm.
    - Nếu lỡ bấm **New deployment** thì link mới sẽ khác: sửa `WEB_APP_URL` rồi chạy lại `caiDat`.
-3. Câu chữ vận hạn được **nhúng sẵn trong `Code.gs`**: mỗi khi web đổi `data/luan-giai/van-han.json` hoặc `assets/van-han.js`, phải dán lại `Code.gs` mới (bước 1–2).
+3. Bản cập nhật 22/12 (bản tin năm, nhiều người, ảnh lá số) thêm quyền Drive: dán **cả `appsscript.json` mới**, rồi chạy `caiDat` 1 lần và bấm **Cho phép** khi Google hỏi quyền Drive.
+4. Câu chữ vận hạn được **nhúng sẵn trong `Code.gs`**: mỗi khi web đổi `data/luan-giai/van-han.json` hoặc `assets/van-han.js`, phải dán lại `Code.gs` mới (bước 1–2).
 
 Dành cho người sửa code: sửa `bot-gas/src/bot-src.js` (hoặc `assets/*.js`), rồi chạy `node bot-gas/build.js` để sinh lại `dist/Code.gs` (kèm kho câu vận hạn), và chạy `node bot-gas/test/kiem-tra-gas.js` để kiểm tra (giả lập, không gửi tin thật).
 
@@ -222,19 +229,24 @@ Dành cho người sửa code: sửa `bot-gas/src/bot-src.js` (hoặc `assets/*.
 
 ## Lệnh của bot
 
+Mỗi người dùng Telegram đăng ký được **tối đa 10 người** trong 1 nhóm (vd cả nhà), phân biệt bằng **tên**; đăng ký lại cùng tên = cập nhật. Khi có nhiều người, thêm tên sau lệnh (vd `/thangnay Mẹ`) hoặc bấm nút chọn người (chỉ người gõ lệnh bấm được).
+
 | Lệnh | Tác dụng |
 |---|---|
 | `/dangky` | Đăng ký bằng nút bấm; hoặc gõ nhanh `/dangky 24/07/2001 16h12 nữ Hạnh` (thêm `âm`, `nhuận` nếu là âm lịch) |
-| `/tuannay` | Bản tin tuần này của bạn |
-| `/thangnay` | Bản tin tháng âm này của bạn |
-| `/laso` | Link mở lá số trên web |
+| `/thangnay [tên]` | Bản tin tháng âm này |
+| `/namnay [tên]` | Bản tin năm âm này |
+| `/tuannay [tên]` | Tóm tắt tuần này (không tự gửi) |
+| `/laso [tên]` | Ảnh lá số bản gọn + 2 nút mở web (bản gọn / bản đầy đủ) |
 | `/ds` | Ai đã đăng ký trong nhóm |
-| `/huy` | Hủy đăng ký, xoá dòng trong Sheet |
+| `/huy [tên]` | Xoá 1 người (hoặc chọn bằng nút, có **Xóa tất cả**) |
 | `/help` | Hướng dẫn |
 
-Bản tin tự động: **tối Chủ nhật** (cho tuần tới) và **tối hôm trước mùng 1 âm** (cho tháng âm), trong khung 19h–20h giờ Việt Nam.
+Bản tin tự động (khung 19h–20h giờ Việt Nam): **tối hôm trước mùng 1 âm** (bản tin tháng) và **tối giao thừa** (bản tin năm, cùng tối với bản tin tháng Giêng).
 
-Nội dung bản tin (theo Tử Vi Nghiệm Lý – Thiên Lương), mỗi mục có mức 🔹 Thuận / ▫️ Bình / 🔻 Khó:
-- **Bản tin tháng**: đại vận 10 năm, năm đang xem (tiểu hạn), tháng âm (can chi tháng, cung trên lá số, chính tinh), kèm lý do ngắn. Gõ `/thangnay` thì có thêm lý do chi tiết.
-- **Bản tin tuần**: nhắc ngắn tối đa 3 dòng/người: tuần thuộc tháng âm nào, mức tháng, mức đại vận và năm. Không luận theo ngày.
+Nội dung bản tin, mỗi mục có mức 🔹 Thuận / ▫️ Bình / 🔻 Khó:
+- **Bản tin tháng**: đại vận 10 năm → năm (tiểu hạn) → tháng âm (can chi, cung kèm nghĩa đời thường, sao xấu ở cung tháng) → câu tổng kết. Gõ `/thangnay` thì có thêm lý do chi tiết của đại vận và năm.
+- **Bản tin năm**: đại vận, năm (lý do), các **tháng Thuận** và **tháng Khó** (mỗi tháng 1 lý do; tháng Bình không liệt kê), câu tổng kết.
+- **Tóm tắt tuần** (`/tuannay`): tối đa 3 dòng/người.
 - Tháng Giêng luôn ở cung Dần; tháng nhuận: 15 ngày đầu tính như tháng trước, từ ngày 16 như tháng sau.
+- Dòng cuối mọi bản tin: `🔮 Thầy Đạt đã xem (chi phí 500k)`.

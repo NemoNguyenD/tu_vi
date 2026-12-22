@@ -311,7 +311,7 @@
     html += '<div class="vh-thang"><table><thead><tr><th>Tháng</th><th>Can chi</th><th>Cung</th><th>Chính tinh</th><th>Mức</th></tr></thead><tbody>' + VH.cacThang(ch, yx).map(function (t) {
       return '<tr title="' + esc(VH.loi(khoVH, t.ly_do[0], ch)) + '"><td>' + t.thang + '</td><td>' + esc(t.can_chi) + '</td><td>' + esc(t.cung) + '</td><td>' + (t.sao.length ? esc(t.sao.join(', ')) : 'Vô chính diệu') + '</td><td>' + mucHtml(t.muc, t.nhan) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
-    html += '<p class="hint">Mức tháng chỉ so can của tháng với can tuổi. ' + esc(khoVH.nguon) + '</p>';
+    html += '<p class="hint">Mức tháng so can của tháng với can tuổi, có xét sao xấu (sát tinh) ở cung tháng. ' + esc(khoVH.nguon) + '</p>';
     box.innerHTML = html;
   }
 
@@ -401,8 +401,12 @@
     this.textContent = hien ? 'Ẩn luận giải' : 'Hiện luận giải';
     this.setAttribute('aria-expanded', hien ? 'true' : 'false');
   });
+  var lgTruocIn = null; // bản in đã chọn tạm đổi trạng thái Ẩn/Hiện luận giải → trả lại sau khi in
   function truocIn() { if (st.view !== 'day' && charts) { viewTruocIn = st.view; st.view = 'day'; renderTop(); renderFull(); } }
-  function sauIn() { if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); } }
+  function sauIn() {
+    if (lgTruocIn !== null) { document.body.classList.toggle('in-lg', lgTruocIn); lgTruocIn = null; }
+    if (viewTruocIn) { st.view = viewTruocIn; viewTruocIn = null; render(); }
+  }
   window.addEventListener('beforeprint', truocIn);
   window.addEventListener('afterprint', sauIn);
   function baoNhanh(t) { var e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(baoNhanh.h); baoNhanh.h = setTimeout(function () { e.hidden = true; }, 2600); }
@@ -416,7 +420,32 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(xong, function () { window.prompt('Sao chép link này:', url); });
     else window.prompt('Sao chép link này:', url);
   });
-  $('btnIn').addEventListener('click', function () { truocIn(); setTimeout(function () { window.print(); }, 50); });
+  /* Nút In: chọn bản gọn (1 trang: lá số) hoặc bản đầy đủ (lá số + vận hạn + luận giải, nhiều trang) */
+  var inPop = document.createElement('div');
+  inPop.id = 'inPop'; inPop.className = 'gl-pop in-pop'; inPop.hidden = true; inPop.setAttribute('role', 'dialog'); inPop.setAttribute('aria-label', 'Chọn bản in');
+  inPop.innerHTML = '<b>Chọn bản in</b><button type="button" class="btn" data-in="gon">Bản gọn (1 trang: lá số)</button>' +
+    '<button type="button" class="btn ghost" data-in="day">Bản đầy đủ (lá số + vận hạn + luận giải)</button>';
+  document.body.appendChild(inPop);
+  function inBan(day) {
+    inPop.hidden = true;
+    lgTruocIn = document.body.classList.contains('in-lg');
+    document.body.classList.toggle('in-lg', day);
+    truocIn();
+    setTimeout(function () { window.print(); }, 50);
+  }
+  inPop.addEventListener('click', function (e) { var b = e.target.closest('[data-in]'); if (b) inBan(b.dataset.in === 'day'); });
+  $('btnIn').addEventListener('click', function (e) {
+    e.stopPropagation();
+    if (!inPop.hidden) { inPop.hidden = true; return; }
+    var r = this.getBoundingClientRect(), w = Math.min(300, window.innerWidth - 16);
+    inPop.style.width = w + 'px';
+    inPop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left + window.scrollX)) + 'px';
+    inPop.style.top = (r.bottom + window.scrollY + 6) + 'px';
+    inPop.hidden = false;
+    inPop.querySelector('button').focus();
+  });
+  document.addEventListener('click', function (e) { if (!inPop.hidden && !e.target.closest('#inPop')) inPop.hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') inPop.hidden = true; });
   window.addEventListener('hashchange', function () { readHash(); if (st.mode === 'nhap') compute(); render(); });
 
   function load(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); }); }

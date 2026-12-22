@@ -3,7 +3,9 @@
    - Đại vận (tr.133–139): Thiên thời = hành tam hợp cung đại vận so với hành tam hợp tuổi;
      Nhân hòa = chính tinh cung hạn cùng nhóm với Mệnh, tránh lục sát (nhất là Không Kiếp); Địa lợi = hành cung so với bản mệnh.
    - Tiểu hạn (tr.134–135): so Can năm xem với Can tuổi; năm xung, năm phá; so nạp âm.
-   - Nguyệt hạn (tr.135): tháng Giêng luôn ở cung Dần, can tháng đổi theo can năm; xét như tiểu hạn.
+   - Nguyệt hạn (tr.135): tháng Giêng luôn ở cung Dần, can tháng đổi theo can năm; xét như tiểu hạn;
+     thêm sát tinh ở cung tháng (cùng quy tắc tránh lục sát của đại vận, tr.133).
+   - Tổng kết: đại vận quyết phần chính, năm tăng giảm phần nhỏ (tr.134) → câu mẫu theo cặp mức (đại vận, năm).
    - Cách cục: vị trí Mệnh/Thân trong vòng Thái Tuế (tr.114–117, 136–139), Thiên La Địa Võng (tr.34), Tam Hóa liên châu (tr.202).
    Kết quả chỉ chia 3 mức: 2 Thuận, 1 Bình, 0 Khó (không dùng tỷ lệ %). */
 (function (g) {
@@ -47,6 +49,16 @@
     return { h: cungChi(chart, dc(h.id, 6)), muon: true };
   }
   var clamp = function (x) { return Math.max(0, Math.min(2, x)); };
+  /* nghĩa đời thường của 12 cung (giống web) */
+  var NGHIA = { 'Mệnh': 'bản thân', 'Phụ Mẫu': 'cha mẹ', 'Phúc Đức': 'phúc phần', 'Điền Trạch': 'nhà cửa', 'Quan Lộc': 'công việc', 'Nô Bộc': 'bạn bè',
+    'Thiên Di': 'ra ngoài', 'Tật Ách': 'sức khỏe', 'Tài Bạch': 'tiền bạc', 'Tử Tức': 'con cái', 'Phu Thê': 'vợ chồng', 'Huynh Đệ': 'anh em' };
+  function nghiaCung(p) { return NGHIA[p] || ''; }
+  /* sát tinh trong cung: { sao: [...], nang: có Không/Kiếp hoặc ≥2 sát } */
+  function satTrong(h) {
+    var sat = h.stars.map(ten).filter(function (s) { return SAT.indexOf(s) >= 0; });
+    var kk = sat.some(function (s) { return s === 'Địa Không' || s === 'Địa Kiếp'; });
+    return { sao: sat, nang: kk || sat.length >= 2 };
+  }
 
   /* Đại vận chứa tuổi mụ `tuoi` (null nếu chưa vào đại vận đầu) */
   function cungDaiVan(chart, tuoi) {
@@ -66,9 +78,8 @@
     var nm = nhomSao(m.h), nd = nhomSao(d.h);
     if (nm && nd && nm === nd) { muc += 1; ly.push({ ma: 'nhan_hoa', sao: d.h.main.slice(0, 2).join(', ') }); }
     else if (nm && nd) ly.push({ ma: 'khac_nhom', sao: d.h.main.slice(0, 2).join(', ') });
-    var sat = h.stars.map(ten).filter(function (s) { return SAT.indexOf(s) >= 0; });
-    var kk = sat.filter(function (s) { return s === 'Địa Không' || s === 'Địa Kiếp'; });
-    if (kk.length || sat.length >= 2) { muc -= 1; ly.push({ ma: 'sat', sao: sat.join(', ') }); }
+    var st = satTrong(h);
+    if (st.nang) { muc -= 1; ly.push({ ma: 'sat', sao: st.sao.join(', ') }); }
     // Địa lợi (chỉ ghi chú)
     var hanhCung = AS.HANH_CUNG[h.id], hanhMenh = AS.napAm(chart.can_nam, chart.chi_nam).hanh, ql = quanHe(hanhCung, hanhMenh);
     if (ql === 'dong' || ql === 'sinh_nhap') ly.push({ ma: 'dia_loi', hanh: hanhCung, menh: hanhMenh });
@@ -86,10 +97,14 @@
     var qh = quanHe(HANH_CAN[canHan], HANH_CAN[chart.can_nam]);
     return { qh: qh, muc: { sinh_nhap: 2, khac_xuat: 1, dong: 1, sinh_xuat: 0, khac_nhap: 0 }[qh] };
   }
+  /* lý do so can, kèm tên can + hành để câu chữ ghi rõ (kh = 'năm' | 'tháng') */
+  function lyCan(c, kh, canHan, chart) {
+    return { ma: 'can_' + c.qh, kh: kh, can_han: CAN[canHan], hanh_han: HANH_CAN[canHan], can_tuoi: CAN[chart.can_nam], hanh_tuoi: HANH_CAN[chart.can_nam] };
+  }
   function tieuHan(chart, lunarYear) {
     var canX = (lunarYear + 6) % 10 + 1, chiX = (lunarYear + 8) % 12 + 1, ly = [];
     var c = soCan(canX, chart);
-    ly.push({ ma: 'can_' + c.qh });
+    ly.push(lyCan(c, 'năm', canX, chart));
     var xung = dc(chiX, 6) === chart.chi_nam, pha = PHA[chiX] === chart.chi_nam;
     if (xung && c.qh === 'khac_nhap') ly.push({ ma: 'thien_khac_dia_xung' });
     else if (xung) ly.push({ ma: 'xung' });
@@ -106,10 +121,18 @@
   function thang(chart, lunarYear, t) {
     var canX = (lunarYear + 6) % 10 + 1, canGieng = (canX * 2 + 1) % 10 || 10;
     var can = ((canGieng + t - 2) % 10) + 1, chi = dc(3, t - 1), h = cungChi(chart, chi), c = soCan(can, chart);
-    return { thang: t, can_chi: CAN[can] + ' ' + CHI[chi], chi: chi, cung: h.palace, muc: c.muc, nhan: MUC[c.muc], ly_do: [{ ma: 'can_' + c.qh }],
-      sao: h.main.slice() };
+    var ly = [lyCan(c, 'tháng', can, chart)], muc = c.muc, st = satTrong(h);
+    if (st.nang) { muc -= 1; ly.push({ ma: 'sat_thang', sao: st.sao.join(', ') }); }
+    else if (st.sao.length) ly.push({ ma: 'sat_thang_nhe', sao: st.sao.join(', ') });
+    else ly.push({ ma: 'thang_khong_sat' });
+    muc = clamp(muc);
+    return { thang: t, can_chi: CAN[can] + ' ' + CHI[chi], chi: chi, cung: h.palace, muc: muc, nhan: MUC[muc], ly_do: ly,
+      sao: h.main.slice(), sat: st.sao };
   }
   function cacThang(chart, lunarYear) { var a = []; for (var t = 1; t <= 12; t++) a.push(thang(chart, lunarYear, t)); return a; }
+
+  /* Câu tổng kết theo cặp mức (đại vận, năm); chưa vào đại vận → xem năm là chính */
+  function tongKet(dv, th) { return { ma: dv ? 'tong_' + dv.muc + '_' + th.muc : 'tong_chua_dv' }; }
 
   /* Cách cục */
   function cachCuc(chart) {
@@ -144,6 +167,6 @@
   }
 
   var api = { quanHe: quanHe, daiVan: daiVan, cacDaiVan: cacDaiVan, cungDaiVan: cungDaiVan, tieuHan: tieuHan, thang: thang, cacThang: cacThang,
-    cachCuc: cachCuc, loi: loi, MUC: MUC, HANH_CAN: HANH_CAN, nhomVong: nhomVong };
+    cachCuc: cachCuc, loi: loi, tongKet: tongKet, nghiaCung: nghiaCung, satTrong: satTrong, MUC: MUC, HANH_CAN: HANH_CAN, nhomVong: nhomVong };
   if (isNode) module.exports = api; else g.VanHan = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

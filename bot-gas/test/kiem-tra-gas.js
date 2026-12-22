@@ -31,18 +31,23 @@ const UrlFetchApp = {
   fetch(url, opt) {
     url = String(url);
     if (url.includes('api.telegram.org')) {
-      const method = url.split('/').pop(), body = JSON.parse(opt.payload); calls.push({ method, body });
+      const method = url.split('/').pop(), body = typeof opt.payload === 'string' ? JSON.parse(opt.payload) : opt.payload; calls.push({ method, body });
       let res;
       if (method === 'sendMessage' && body.text.length > 4096) { tooLong++; res = { ok: false, description: 'too long' }; }
       else if (method === 'sendMessage' && err429 > 0) { err429--; res = { ok: false, error_code: 429, description: 'Too Many Requests', parameters: { retry_after: 2 } }; }
-      else res = { ok: true, result: method === 'sendMessage' ? { message_id: ++mid } : method === 'getMe' ? { username: 'TuVi_test_bot' } : method === 'getWebhookInfo' ? { url: 'x', pending_update_count: 0 } : method === 'getUpdates' ? pending.splice(0) : true };
+      else res = { ok: true, result: method === 'sendMessage' || method === 'sendPhoto' ? { message_id: ++mid } : method === 'getMe' ? { username: 'TuVi_test_bot' } : method === 'getWebhookInfo' ? { url: 'x', pending_update_count: 0 } : method === 'getUpdates' ? pending.splice(0) : true };
       return { getContentText: () => JSON.stringify(res), getResponseCode: () => 200 };
     }
+    if (url.includes('googleusercontent.com')) { anh.push(url); return { getBlob: () => ({ ten: '', setName(n) { this.ten = n; return this; } }) }; }
     if (url.endsWith('van-mau-bot.json')) return { getContentText: () => kho, getResponseCode: () => 200 };
     throw new Error('fetch lạ ' + url);
   }
 };
-let pending = [];
+let pending = [], anh = [], driveFiles = {}, driveLuot = 0;
+const DriveGia = { Files: {
+  create: (meta, blob) => { const id = 'f' + (++driveLuot); driveFiles[id] = { meta, svg: blob.data, lan: 0 }; return { id }; },
+  get: id => { const f = driveFiles[id]; f.lan++; return { thumbnailLink: f.lan >= 2 ? 'https://lh3.googleusercontent.com/abc=s220' : undefined }; },
+  remove: id => { delete driveFiles[id]; } } };
 const ctx = {
   console: { log() { } },
   UrlFetchApp,
@@ -51,7 +56,7 @@ const ctx = {
   SpreadsheetApp: { getActiveSpreadsheet: () => ss },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() { } }) },
   ScriptApp: {
-    getProjectTriggers: () => triggers.slice(),
+    getProjectTriggers: () => triggers.slice(), getOAuthToken: () => 'tok',
     deleteTrigger: x => { triggers = triggers.filter(y => y !== x); },
     newTrigger(fn) {
       const tr = { fn, kieu: {}, getHandlerFunction: () => fn };
@@ -61,7 +66,8 @@ const ctx = {
   },
   HtmlService: { createHtmlOutput: s => ({ html: s }) },
   ContentService: { createTextOutput: s => ({ text: s, setMimeType() { return this; } }), MimeType: { TEXT: 'text' } },
-  Utilities: { sleep: ms => { sleepMs += ms; } },
+  Utilities: { sleep: ms => { sleepMs += ms; }, newBlob: (data, type, name) => ({ data, type, name }) },
+  Drive: DriveGia,
   Session: { getScriptTimeZone: () => 'Asia/Ho_Chi_Minh' }
 };
 vm.createContext(ctx);
@@ -141,8 +147,9 @@ hook(msg(13, '/dangky 31/02/2001 10h nam'));
 t(/không có thật/.test(last('sendMessage').body.text) && !ds().find(x => x.user_id === 13), 'ngày không có thật → báo lỗi');
 hook(msg(11, '/dangky 01/03/2024 10h nam am nhuan'));
 t(/⚠️/.test(last('sendMessage').body.text) && !ds().find(x => x.user_id === 11), 'tháng nhuận không có → không lưu');
-hook(msg(9, '/dangky 24/07/2001 16h12 nữ Hạnh Nguyễn'));
-t(ds().filter(x => x.user_id === 9).length === 1 && ds().find(x => x.user_id === 9).ten === 'Hạnh Nguyễn' && /cập nhật/.test(last('sendMessage').body.text), 'đăng ký lại → cập nhật, không nhân đôi');
+hook(msg(9, '/dangky 24/07/2001 16h30 nữ hạnh'));
+t(ds().filter(x => x.user_id === 9).length === 1 && ds().find(x => x.user_id === 9).mi === 30 && /cập nhật/.test(last('sendMessage').body.text), 'đăng ký lại cùng tên (không phân biệt hoa thường) → cập nhật, không nhân đôi');
+t(last('sendMessage').body.reply_markup.inline_keyboard.flat().some(b => b.callback_data === 'tb|nam|0'), 'nút sau đăng ký có Năm nay + chỉ số người');
 
 // 5. sửa tay trong Sheet (chữ thường, không dấu, ô trống) vẫn đọc được
 dkRows().push(['-1001', '21', 'Sửa Tay', 'nu', '9', '9', '1999', '21', '5', 'am', 'X', '']);
@@ -159,17 +166,63 @@ t(/BẢN TIN TUẦN/.test(s) && /thuộc Tháng \d+ \(\S+ \S+\) · cung|Từ \d\
 t(s.split('\n').filter(l => l.startsWith('👤')).length === 1 && s.split('👤')[1].split('\n\n')[0].trim().split('\n').length <= 3, '/tuannay ngắn (≤3 dòng/người + chú thích)');
 hook(nut(7, 'tb|thang', 5));
 s = last('sendMessage').body.text;
-t(/BẢN TIN THÁNG/.test(s) && /Năm \S+ \S+ · \d+ tuổi/.test(s) && /Chính tinh cung tháng/.test(s) && /^• /m.test(s) && !/\{/.test(s), 'nút Tháng này: đại vận, năm, tháng + lý do');
+t(/BẢN TIN THÁNG/.test(s) && /Năm \S+ \S+ · \d+ tuổi/.test(s) && !/Chính tinh cung tháng/.test(s) && /^• /m.test(s) && !/\{/.test(s), 'nút Tháng này: đại vận, năm, tháng + lý do, bỏ dòng chính tinh');
+t(/👉 Tổng kết: /.test(s) && s.trim().endsWith('🔮 Thầy Đạt đã xem (chi phí 500k)') && !/Tử Vi Nghiệm Lý/.test(s), 'tổng kết + dòng cuối mới, không ghi tên sách');
+t(s.indexOf('Đại vận') < s.indexOf('Năm ') && s.indexOf('Năm ') < s.indexOf('Tháng ') && s.indexOf('Tháng ') < s.indexOf('👉'), 'thứ tự đại vận → năm → tháng → tổng kết');
+t(/Can (năm|tháng) \S+ (\(|cùng)|Can tuổi \S+ \(/.test(s) && /cung [^\n]+ \((bản thân|cha mẹ|phúc phần|nhà cửa|công việc|bạn bè|ra ngoài|sức khỏe|tiền bạc|con cái|vợ chồng|anh em)\)/.test(s), 'M1 tên can + M2 nghĩa cung');
+t(/Cung tháng (có|không có)/.test(s), 'M4 dòng sát tinh cung tháng');
 hook(nut(12, 'tb|thang', 5));
 t(/chưa đăng ký/.test(last('answerCallbackQuery').body.text), 'nút của người chưa đăng ký');
 hook(msg(7, '/ds'));
 t(/Đã đăng ký \(3\)/.test(last('sendMessage').body.text), '/ds');
+calls = []; anh = [];
 hook(msg(7, '/laso'));
-t(/#ns=1990-03-05T16:00&lich=am&gt=nam/.test(last('sendMessage').body.text), '/laso');
+let ph = last('sendPhoto');
+t(ph && /Lá số Minh Anh/.test(ph.body.caption) && /#ns=1990-03-05T16:00&lich=am&gt=nam"/.test(ph.body.reply_markup) && /&xem=day/.test(ph.body.reply_markup), '/laso gửi ảnh + 2 link gọn/đầy đủ');
+t(anh.length === 1 && /=s1600$/.test(anh[0]) && Object.keys(driveFiles).length === 0, 'ảnh lấy cỡ 1600, xóa file tạm trên Drive');
+const svg = vm.runInContext('svgLaSo(docDS(getEnv()).find(x => x.user_id === 7))', ctx);
+t((svg.match(/<rect /g) || []).length === 14 && /Minh Anh/.test(svg) && /Phúc Đức/.test(svg) && /sức khỏe/.test(svg) && !/undefined|NaN/.test(svg), 'SVG bàn 12 cung + ô giữa');
+const dr = ctx.Drive; ctx.Drive = undefined; vm.runInContext('Drive = undefined', ctx); calls = [];
+hook(msg(7, '/laso'));
+t(!last('sendPhoto') && /Xem lá số bằng nút/.test(last('sendMessage').body.text) && last('sendMessage').body.reply_markup.inline_keyboard[0].length === 2, 'chưa bật Drive → gửi 2 link');
+vm.runInContext('Drive = ' + 'DRIVE_TAM', Object.assign(ctx, { DRIVE_TAM: dr }));
 hook(msg(9, '/huy'));
 t(!ds().find(x => x.user_id === 9), '/huy xóa khỏi Sheet');
 calls = []; hook(msg(7, 'chào cả nhà'));
 t(calls.length === 0, 'tin thường không trả lời');
+
+// 6b. một người đăng ký nhiều người (tối đa 10)
+const G2 = -3003, m2 = (uid, text) => ({ message: { message_id: ++mid, chat: { id: G2 }, from: { id: uid, first_name: 'Ba' }, text } });
+hook(m2(30, '/dangky 02/02/1960 6h nam Bố')); hook(m2(30, '/dangky 03/03/1962 8h nữ Mẹ'));
+const cua30 = () => ds().filter(x => x.chat_id === G2 && x.user_id === 30);
+t(cua30().length === 2, '1 người đăng ký 2 người khác tên');
+calls = []; hook(m2(30, '/thangnay'));
+let kb = last('sendMessage').body.reply_markup;
+t(/Chọn người/.test(last('sendMessage').body.text) && kb.inline_keyboard.flat().map(b => b.text).join(',') === 'Bố,Mẹ', 'nhiều người → nút chọn người');
+hook(m2(30, '/thangnay mẹ'));
+t(/👤 Mẹ \(Nữ/.test(last('sendMessage').body.text), '/thangnay <tên> → đúng người');
+hook(m2(30, '/namnay Bố'));
+s = last('sendMessage').body.text;
+t(/BẢN TIN NĂM/.test(s) && /👤 Bố/.test(s) && /👉 Tổng kết/.test(s) && /🔮 Thầy Đạt/.test(s), '/namnay <tên>');
+calls = []; hook({ callback_query: { id: 'x1', from: { id: 31 }, data: 'p|30|thang|1', message: { message_id: 5, chat: { id: G2 } } } });
+t(last('answerCallbackQuery').body.show_alert && !last('sendMessage'), 'người khác bấm nút chọn → cảnh báo');
+hook({ callback_query: { id: 'x2', from: { id: 30 }, data: 'p|30|thang|1', message: { message_id: 5, chat: { id: G2 } } } });
+t(/👤 Mẹ/.test(last('sendMessage').body.text), 'bấm chọn Mẹ → bản tin của Mẹ');
+hook(m2(30, '/thangnay Ông'));
+t(/Không thấy "Ông"/.test(last('sendMessage').body.text), 'tên không có → báo danh sách');
+for (let i = 0; i < 8; i++) hook(m2(30, `/dangky 01/01/${1970 + i} 1h nam Con${i}`));
+t(cua30().length === 10, 'đăng ký đủ 10 người');
+hook(m2(30, '/dangky 01/01/1999 1h nam Thừa'));
+t(cua30().length === 10 && /đủ 10 người/.test(last('sendMessage').body.text), 'người thứ 11 → báo đủ, không lưu');
+hook(m2(30, '/dangky 01/01/1999 1h nam Bố'));
+t(cua30().length === 10 && /cập nhật/.test(last('sendMessage').body.text), 'đủ 10 vẫn cập nhật được người đã có');
+hook(m2(30, '/huy Con0'));
+t(cua30().length === 9 && !cua30().some(x => x.ten === 'Con0'), '/huy <tên> xóa 1 người');
+calls = []; hook(m2(30, '/huy'));
+kb = last('sendMessage').body.reply_markup;
+t(kb.inline_keyboard.flat().some(b => b.callback_data === 'p|30|huy|all'), '/huy nhiều người → có nút Xóa tất cả');
+hook({ callback_query: { id: 'x3', from: { id: 30 }, data: 'p|30|huy|all', message: { message_id: 6, chat: { id: G2 } } } });
+t(cua30().length === 0, 'Xóa tất cả');
 
 // 7. chống trùng (Telegram gửi lại cùng update_id)
 calls = [];
@@ -191,8 +244,11 @@ t(sleepMs >= 2000 && calls.filter(c => c.method === 'sendMessage').length === 2 
 const nhom = Array.from({ length: 7 }, (_, i) => ['-2002', String(500 + i), 'N' + i, i % 2 ? 'Nữ' : 'Nam', String(1 + i * 3), String(1 + i), String(1980 + i * 5), String(i * 3), '0', 'Dương', '', '']);
 dkRows().push(...nhom);
 const CN = Date.UTC(2026, 11, 20, 12, 0); // Chủ nhật 20/12/2026 19h VN
+calls = [];
+vm.runInContext(`chayBanTin(getEnv(), ${CN})`, ctx);
+t(!calls.some(c => /BẢN TIN TUẦN/.test(c.body.text || '')), 'Chủ nhật: không còn tự gửi bản tin tuần');
 calls = []; sleepMs = 0;
-let con = vm.runInContext(`chayBanTin(getEnv(), ${CN})`, ctx);
+let con = vm.runInContext(`chayBanTin(getEnv(), ${CN}, 'tuan')`, ctx);
 const guiNhom = calls.filter(c => c.body.chat_id === -2002);
 t(con === 0 && guiNhom.length === 8 && /BẢN TIN TUẦN 21\/12\/2026/.test(guiNhom[0].body.text), 'bản tin tuần: 1 tiêu đề + 7 người');
 t(guiNhom.slice(1).every(c => /Đại vận|Chưa vào đại vận|Năm /.test(c.body.text) && !/^• /m.test(c.body.text)), 'bản tin tuần nhóm: nhắc ngắn, không có lý do chi tiết');
@@ -200,7 +256,7 @@ t(calls.some(c => c.body.chat_id === G && /BẢN TIN TUẦN/.test(c.body.text)),
 t(sleepMs >= 3000 * 7, 'nghỉ ~3s giữa các tin cùng nhóm: ' + sleepMs);
 calls = [];
 vm.runInContext(`chayBanTin(getEnv(), ${CN + 600e3})`, ctx);
-t(calls.length === 0, 'chạy lại cùng ngày → không gửi trùng');
+t(calls.length === 0, 'chạy lại cùng ngày → không gửi');
 calls = [];
 vm.runInContext(`chayBanTin(getEnv(), ${Date.UTC(2026, 11, 21, 12, 0)})`, ctx);
 t(calls.length === 0, 'thứ Hai thường → không gửi');
@@ -209,11 +265,14 @@ vm.runInContext(`chayBanTin(getEnv(), ${Date.UTC(2027, 0, 7, 12, 0)})`, ctx);
 t(calls.some(c => /BẢN TIN THÁNG 12 ÂM LỊCH/.test(c.body.text || '') && /08\/01\/2027/.test(c.body.text)), 'bản tin tháng gửi hôm trước mùng 1');
 // hết giờ → lưu hàng đợi, hẹn chạy tiếp
 delete props.bantin_xong; calls = []; triggers = triggers.filter(x => x.fn !== 'tiepBanTin');
-const t0 = Date.UTC(2027, 0, 3, 12, 0); // Chủ nhật
+const t0 = Date.UTC(2027, 1, 5, 12, 0); // tối giao thừa Đinh Mùi (Tết 06/02/2027)
 con = vm.runInContext(`chayBanTin(getEnv(), ${t0}, null, { gioiHan: -1 })`, ctx);
 t(con > 0 && cacheMap.has('bantin_q') && triggers.some(x => x.fn === 'tiepBanTin' && x.kieu.after === 60e3), 'hết giờ → lưu phần còn lại + hẹn tiếp sau 1 phút');
 con = vm.runInContext(`chayBanTin(getEnv(), ${t0 + 60e3})`, ctx);
-t(con === 0 && !cacheMap.has('bantin_q') && !triggers.some(x => x.fn === 'tiepBanTin') && calls.filter(c => /👤/.test(c.body.text || '')).length === ds().length, 'chạy tiếp gửi hết, xóa hẹn');
+t(con === 0 && !cacheMap.has('bantin_q') && !triggers.some(x => x.fn === 'tiepBanTin') && calls.filter(c => /👤/.test(c.body.text || '')).length === 2 * ds().length, 'chạy tiếp gửi hết (năm + tháng cho mỗi người), xóa hẹn');
+t(calls.some(c => /BẢN TIN NĂM ĐINH MÙI \(2027\)/.test(c.body.text || '') && /06\/02\/2027/.test(c.body.text)) && calls.some(c => /BẢN TIN THÁNG 1 ÂM LỊCH/.test(c.body.text || '')), 'tối giao thừa: bản tin năm + bản tin tháng Giêng');
+const namTin = calls.find(c => /👤/.test(c.body.text || '') && /Tháng (Thuận|Khó):|Bình\./.test(c.body.text));
+t(namTin && /👉 Tổng kết/.test(namTin.body.text) && !/Tháng \d+ \(\S+ \S+\) · cung [^\n]+: (Bình)/.test(namTin.body.text), 'bản tin năm: chỉ liệt kê tháng Thuận/Khó + tổng kết');
 calls = [];
 ctx.thuBanTinThang();
 t(calls.some(c => /BẢN TIN THÁNG/.test(c.body.text || '')), 'hàm thử bản tin tháng');
@@ -224,7 +283,7 @@ ctx.cheDoHoiTin();
 t(calls.some(c => c.method === 'deleteWebhook') && triggers.some(x => x.fn === 'hoiTinMoiPhut' && x.kieu.min === 1), 'chuyển sang hỏi tin');
 pending = [Object.assign({ update_id: 5000 }, msg(7, '/ds')), Object.assign({ update_id: 5001 }, msg(7, '/laso'))];
 calls = []; ctx.hoiTinMoiPhut();
-t(calls.filter(c => c.method === 'sendMessage').length === 2 && props.offset === '5002', 'hỏi tin xử lý 2 tin + lưu offset');
+t(calls.filter(c => c.method === 'sendMessage' || c.method === 'sendPhoto').length === 2 && props.offset === '5002', 'hỏi tin xử lý 2 tin + lưu offset');
 t(calls.find(c => c.method === 'getUpdates').body.offset === 0, 'lần đầu offset 0');
 calls = []; ctx.cheDoWebhook();
 t(calls.some(c => c.method === 'setWebhook') && !triggers.some(x => x.fn === 'hoiTinMoiPhut'), 'về chế độ webhook');

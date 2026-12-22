@@ -88,10 +88,11 @@ Web lập lá số Tử Vi theo ngày giờ sinh và đọc luận giải bằng
 - Chạy trên **Google Apps Script**, danh sách đăng ký lưu trong **Google Sheet** riêng của chủ bot (web không lưu gì của người xem).
 - Hướng dẫn triển khai từng bước: [`bot-gas/HUONG-DAN-TRIEN-KHAI.md`](bot-gas/HUONG-DAN-TRIEN-KHAI.md).
 - Code dán vào Apps Script: `bot-gas/dist/Code.gs` + `bot-gas/dist/appsscript.json` (tự sinh: `node bot-gas/build.js`). Test giả lập: `node bot-gas/test/kiem-tra-gas.js`.
-- Bản tin bot dùng phần vận hạn (`assets/van-han.js` + `data/luan-giai/van-han.json`, nhúng sẵn vào Code.gs khi build): bản tin tháng có đại vận, năm, tháng kèm lý do; bản tin tuần là nhắc ngắn. Đổi 2 file này thì build lại và dán Code.gs mới.
+- Bản tin bot dùng phần vận hạn (`assets/van-han.js` + `data/luan-giai/van-han.json`, nhúng sẵn vào Code.gs khi build): bản tin tháng (đại vận → năm → tháng → tổng kết), bản tin năm (tháng Thuận/Khó), tóm tắt tuần. Đổi 2 file này thì build lại và dán Code.gs mới.
 - `data/luan-giai/van-mau-bot.json` vẫn được sinh nhưng bot hiện không dùng.
-- Lệnh: `/dangky`, `/tuannay`, `/thangnay`, `/laso`, `/ds`, `/huy`, `/help`.
-- Bản tin tuần tối Chủ nhật, bản tin tháng tối hôm trước mùng 1 âm (trigger hằng ngày, khung 19h–20h).
+- Lệnh: `/dangky`, `/thangnay`, `/namnay`, `/tuannay`, `/laso` (ảnh lá số gọn qua Drive API + link web), `/ds`, `/huy`, `/help`; mỗi người dùng đăng ký tối đa 10 người/nhóm (theo tên).
+- Tự gửi: bản tin tháng tối hôm trước mùng 1 âm, bản tin năm tối giao thừa (trigger hằng ngày, khung 19h–20h). Bản tin tuần không còn tự gửi.
+- Web: nút In hỏi chọn bản gọn (1 trang: lá số) hoặc bản đầy đủ (lá số + vận hạn + luận giải).
 
 ## Đang phát triển
 

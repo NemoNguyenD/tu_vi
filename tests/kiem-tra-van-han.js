@@ -46,7 +46,11 @@ for (let i = 0; i < 3000; i++) {
   const ds = VH.cacDaiVan(c);
   t(ds.length === 12 && ds.every(d => [0, 1, 2].includes(d.muc)), 'đủ 12 đại vận, mức hợp lệ');
   const y = c.lunar_year + 10 + rnd(70), th2 = VH.tieuHan(c, y);
-  const all = ds.flatMap(d => d.ly_do).concat(th2.ly_do, VH.cacThang(c, y).flatMap(x => x.ly_do), VH.cachCuc(c));
+  const all = ds.flatMap(d => d.ly_do).concat(th2.ly_do, VH.cacThang(c, y).flatMap(x => x.ly_do), VH.cachCuc(c), [VH.tongKet(th2.dai_van, th2), VH.tongKet(null, th2)]);
+  // M1: câu so can ghi rõ tên can + hành; M4: mỗi tháng có đúng 1 dòng về sát tinh
+  const cn = th2.ly_do[0];
+  t(/^can_/.test(cn.ma) && /can năm \S+/i.test(VH.loi(kho, cn, c)) && VH.loi(kho, cn, c).includes(cn.can_han) && VH.loi(kho, cn, c).includes(cn.can_tuoi), 'câu can ghi rõ tên can: ' + VH.loi(kho, cn, c));
+  VH.cacThang(c, y).forEach(x => t(x.ly_do.filter(l => /^(sat_thang|sat_thang_nhe|thang_khong_sat)$/.test(l.ma)).length === 1 && x.ly_do[0].kh === 'tháng', 'tháng ' + x.thang + ' có 1 dòng sát tinh'));
   all.forEach(x => {
     thay[x.ma] = 1;
     const s = VH.loi(kho, x, c);

@@ -74,6 +74,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gl:focus{outline:2px solid var(--acc2);outline-offset:1px}
 .gl-pop{position:absolute;z-index:20;background:#2a2420;color:#fff;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .gl-pop b{color:#ffd98a}
+.in-pop .btn{display:block;width:100%;margin-top:8px;text-align:left}.in-pop .btn.ghost{color:#ffd98a;border-color:#ffd98a}
 .chua-lap .hours,.chua-lap .opts,.chua-lap main.layout,.chua-lap .lgct,.chua-lap .vh{display:none!important}
 .chua-lap .form-box{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2420;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
