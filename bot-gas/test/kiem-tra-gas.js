@@ -207,6 +207,7 @@ calls = []; hook({ callback_query: { id: 'x1', from: { id: 31 }, data: 'p|30|tha
 t(last('answerCallbackQuery').body.show_alert && !last('sendMessage'), 'người khác bấm nút chọn → cảnh báo');
 hook({ callback_query: { id: 'x2', from: { id: 30 }, data: 'p|30|thang|1', message: { message_id: 5, chat: { id: G2 } } } });
 t(/👤 Mẹ/.test(last('sendMessage').body.text), 'bấm chọn Mẹ → bản tin của Mẹ');
+t(/Đã chọn: Mẹ/.test(last('editMessageText').body.text) && !last('editMessageText').body.reply_markup, 'sau khi chọn: tin "Chọn người" đổi thành tên, bỏ nút');
 hook(m2(30, '/thangnay Ông'));
 t(/Không thấy "Ông"/.test(last('sendMessage').body.text), 'tên không có → báo danh sách');
 for (let i = 0; i < 8; i++) hook(m2(30, `/dangky 01/01/${1970 + i} 1h nam Con${i}`));

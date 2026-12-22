@@ -17,11 +17,7 @@
 <body class="in-lg">
 <header class="top">
   <h1>Tử Vi · Lá số</h1>
-  <div class="seg theme-sw" role="radiogroup" aria-label="Giao diện sáng tối">
-    <button type="button" data-gd="auto" role="radio" aria-checked="true" title="Theo cài đặt của máy">Tự động</button>
-    <button type="button" data-gd="sang" role="radio" aria-checked="false">Sáng</button>
-    <button type="button" data-gd="toi" role="radio" aria-checked="false">Tối</button>
-  </div>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="Chuyển giao diện sáng / tối" title="Sáng / Tối"><svg class="ic-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><g stroke-linecap="round"><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g></svg><svg class="ic-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.6A8.5 8.5 0 1 1 9.4 3.5a7 7 0 0 0 11.1 11.1z"/></svg></button>
   <p class="sub" id="subject">Nam · 19/01/2001 · Hà Nội — 13 phương án giờ sinh</p>
   <details class="cach-doc" id="cachDoc"><summary>Cách đọc lá số (cho người mới)</summary>
     <ol>
@@ -91,6 +87,7 @@
 
 <main class="layout">
   <div class="board-wrap" id="boardWrap"><section class="board" id="board" aria-label="Lá số 12 cung"></section><div class="legend" id="legend" hidden></div></div>
+  <section class="tomtat" id="tomTat" aria-label="Tóm tắt dễ hiểu"><h2>Tóm tắt dễ hiểu</h2><div id="ttBody"><p class="empty">Đang tải…</p></div></section>
   <aside class="detail" id="detail" aria-live="polite"></aside>
 </main>
 
@@ -115,6 +112,7 @@
 <script src="assets/an-sao.js" defer></script>
 <script src="assets/sao-luu.js" defer></script>
 <script src="assets/van-han.js" defer></script>
+<script src="assets/ban-tin.js" defer></script>
 <script src="assets/luan-giai.js" defer></script>
 <script src="assets/thuat-ngu.js" defer></script>
 <script src="assets/app.js" defer></script>

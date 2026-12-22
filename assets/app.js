@@ -315,13 +315,41 @@
     box.innerHTML = html;
   }
 
+  /* ---------- tóm tắt dễ hiểu: cùng câu chữ với bản tin bot (assets/ban-tin.js) ---------- */
+  function dongHtml(lines) { // dòng "• " → danh sách, "👉 " → ô tổng kết, dòng có mức → đậm
+    var h = '', ul = false;
+    lines.forEach(function (l) {
+      if (/^• /.test(l)) { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + esc(l.slice(2)) + '</li>'; return; }
+      if (ul) { h += '</ul>'; ul = false; }
+      if (!l) return;
+      if (/^👉 /.test(l)) h += '<p class="tomtat-tong">' + esc(l) + '</p>';
+      else h += '<p' + (/^(🔹|▫️|🔻)/.test(l) ? ' class="tomtat-m"' : '') + '>' + esc(l) + '</p>';
+    });
+    return h + (ul ? '</ul>' : '');
+  }
+  function renderTomTat() {
+    var box = $('ttBody'), BT = window.BanTin;
+    if (!box) return;
+    if (!BT || !window.VanHan) { box.innerHTML = '<p class="empty">Đang tải…</p>'; return; }
+    try {
+      var ch = engChart(), now = BT.homNay(), namNay = BT.namAm(now), yx = +$('namXem').value || namNay;
+      var the = function (tieu, lines) { return '<article class="tomtat-card"><h3>' + esc(tieu) + '</h3>' + dongHtml(lines) + '</article>'; };
+      var html = '<div class="tomtat-cards">' + the(BT.tieuDe('nam', yx), BT.nam(ch, yx));
+      if (yx === namNay) { // tháng này + tuần này chỉ khi đang xem năm hiện tại
+        var m = BT.thangAmChua(now.jd), w = BT.tuanNay(now);
+        html += the(BT.tieuDe('thang', m[0], m[1]), BT.thang(ch, m[0], m[1])) + the(BT.tieuDe('tuan', w[0], w[1]), BT.tuan(ch, w[0], w[1]));
+      }
+      box.innerHTML = html + '</div><p class="tomtat-cuoi">' + esc(BT.CUOI) + '</p>';
+    } catch (e) { box.innerHTML = '<p class="empty">Chưa lập được tóm tắt: ' + esc(e.message) + '</p>'; }
+  }
+
   function legendGon() {
     $('legend').hidden = false;
     $('legend').className = 'legend gon';
     $('legend').innerHTML = '<span>Độ sáng chính tinh: <b class="g">M</b> Miếu · <b class="g">V</b> Vượng · <b>Đ</b> Đắc · <b>B</b> Bình · <b class="x">H</b> Hãm</span>' +
       '<span>Số góc phải: tuổi bắt đầu đại hạn · Ô viền vàng: cung đang xem · Ô nền kem: tam phương tứ chính của cung đó · Vô chính diệu: cung không có chính tinh</span>';
   }
-  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); legendGon(); } renderDetail(); renderVanHan(); renderLuanGiai(); }
+  function render() { if (!st.cung) st.cung = chart().menh; writeHash(); renderTop(); if (st.view === 'day') renderFull(); else { renderBoard(); legendGon(); } renderDetail(); renderTomTat(); renderVanHan(); renderLuanGiai(); }
 
   /* ---------- form ---------- */
   function initForm() {
@@ -468,15 +496,23 @@
     st.dv = +b.dataset.dv; st.cung = st.dv; render();
   });
 
-  /* ---------- giao diện sáng/tối: Tự động theo máy, hoặc chọn tay (nhớ trong trình duyệt này) ---------- */
-  function giaoDien(gd, luu) {
-    var r = document.documentElement;
-    if (gd === 'sang') r.dataset.theme = 'light'; else if (gd === 'toi') r.dataset.theme = 'dark'; else delete r.dataset.theme;
-    document.querySelectorAll('[data-gd]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.gd === gd)); });
-    if (luu) try { if (gd === 'auto') localStorage.removeItem('tuvi-giao-dien'); else localStorage.setItem('tuvi-giao-dien', gd); } catch (e) { }
+  /* ---------- giao diện sáng/tối: 1 nút mặt trời / mặt trăng. Chưa bấm lần nào → theo máy; bấm → nhớ trong trình duyệt này ---------- */
+  function dangToi() {
+    var t = document.documentElement.dataset.theme;
+    if (t) return t === 'dark';
+    return !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
   }
-  (function () { var gd = 'auto'; try { gd = localStorage.getItem('tuvi-giao-dien') || 'auto'; } catch (e) { } giaoDien(gd, false); })();
-  document.querySelectorAll('[data-gd]').forEach(function (b) { b.addEventListener('click', function () { giaoDien(b.dataset.gd, true); }); });
+  function capNhatNut() {
+    var toi = dangToi(), b = $('themeBtn');
+    if (b) { b.setAttribute('aria-label', toi ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'); b.title = toi ? 'Giao diện sáng' : 'Giao diện tối'; }
+  }
+  $('themeBtn').addEventListener('click', function () {
+    var moi = dangToi() ? 'sang' : 'toi';
+    document.documentElement.dataset.theme = moi === 'sang' ? 'light' : 'dark';
+    try { localStorage.setItem('tuvi-giao-dien', moi); } catch (e) { }
+    capNhatNut();
+  });
+  capNhatNut();
 
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
 })();

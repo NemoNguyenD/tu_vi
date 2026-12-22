@@ -9,11 +9,11 @@
    Tự gửi (19h–20h): bản tin tháng (hôm trước mùng 1 âm), bản tin năm (tối giao thừa). /tuannay chỉ khi gõ.
    Mỗi người dùng đăng ký được tối đa 10 người / nhóm (phân biệt bằng tên). /laso gửi ảnh lá số gọn (Drive API) + link web. */
 var GOC = (typeof globalThis !== 'undefined') ? globalThis : this;
-const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai, VH = GOC.VanHan, KVH = GOC.KHO_VAN_HAN;
+const AL = GOC.AmLich, AS = GOC.AnSao, SL = GOC.SaoLuu, LG = GOC.LuanGiai, VH = GOC.VanHan, KVH = GOC.KHO_VAN_HAN, BT = GOC.BanTin;
 const CHI = AS.CHI;
 const WEB_MAC_DINH = 'https://nemonguyend.github.io/tu_vi/';
 const pad = n => (n < 10 ? '0' : '') + n;
-const CUOI = '🔮 Thầy Đạt đã xem (chi phí 500k)';
+const CUOI = GOC.BanTin.CUOI;
 const TOI_DA = 10; // số người tối đa mỗi người dùng đăng ký trong 1 nhóm
 const CAP_NHAT = ['message', 'callback_query'];
 
@@ -128,162 +128,23 @@ function link(env, r) {
 }
 function cungTxt(c) { return c ? `${c.palace} (${c.chi})` : '—'; }
 /* tên cung kèm nghĩa đời thường: "Tật Ách (sức khỏe)" */
-const cungN = p => { const n = VH.nghiaCung(p); return n ? `${p} (${n})` : p; };
-/* kèm địa chi: "Phúc Đức (Sửu · phúc phần)" */
-const cungC = (p, chi) => { const n = VH.nghiaCung(p); return `${p} (${chi}${n ? ' · ' + n : ''})`; };
 const khoaTen = s => bo(s).replace(/\s+/g, ' ');
 const cuaToi = (ds, chat, uid) => ds.filter(r => r.chat_id === chat && r.user_id === uid);
-
-const DAU = ['🔻', '▫️', '🔹']; // Khó, Bình, Thuận (kèm chữ, không chỉ dựa vào ký hiệu)
-const mucTxt = x => `${DAU[x.muc]} ${x.nhan}`;
-const loiVH = (x, chart) => VH.loi(KVH, x, chart);
-/* Các tháng âm (năm, tháng hạn) mà khoảng ngày jdA..jdB đi qua; tháng nhuận: 15 ngày đầu như tháng trước, từ ngày 16 như tháng sau */
-function cacThangHan(chart, jdA, jdB) {
-  const ds = [];
-  for (let jd = jdA; jd <= jdB; jd++) {
-    const o = jd2(jd), h = SL.hanNgay(chart, o.d, o.m, o.y), key = h.am.y + '|' + h.thang_han;
-    if (!ds.length || ds[ds.length - 1].key !== key) ds.push({ key, from: o, nam: h.am.y, t: h.thang_han });
-  }
-  return ds;
-}
-/* ---------- câu chữ bản tin bot: ngắn, ít thuật ngữ (mẫu user chốt 22/12). Web vẫn dùng kho câu đầy đủ van-han.json ----------
-   Mỗi mã lý do → [câu đầy đủ, cụm ngắn]. Chữ "Năm" được đổi thành "Tháng" cho lý do của tháng. */
-const NGAN = {
-  thien_thoi_dong: ['Đại vận hợp với tuổi: giai đoạn dễ thành công nhất.', 'giai đoạn dễ thành công nhất'],
-  thien_thoi_sinh_nhap: ['Thuận lợi đến dễ nhưng hay hụt hẫng, nên tránh mở rộng quá sức.', 'thuận lợi đến dễ nhưng hay hụt hẫng'],
-  thien_thoi_sinh_xuat: ['Công sức bỏ ra, người khác hưởng nhiều hơn mình.', 'công sức bỏ ra, người khác hưởng nhiều'],
-  thien_thoi_khac_xuat: ['Phải tự gắng sức mới được việc.', 'phải tự gắng sức mới được việc'],
-  thien_thoi_khac_nhap: ['Thế yếu, khó tranh đua, nên giữ gìn hơn là mạo hiểm.', 'thế yếu, nên giữ gìn'],
-  co_ma: ['Gắng sức dễ có kết quả.', 'gắng sức dễ có kết quả'],
-  nhan_hoa: ['Dễ được lòng người, có người giúp.', 'có người giúp'],
-  khac_nhom: ['Nên mềm mỏng trong quan hệ.', 'nên mềm mỏng trong quan hệ'],
-  sat: ['Có sao xấu: vất vả hơn, đề phòng hao tổn.', 'có sao xấu'],
-  dia_loi: ['Chỗ đứng khá yên ổn.', 'chỗ đứng yên ổn'],
-  can_sinh_nhap: ['Năm nâng đỡ tuổi: dễ được giúp.', 'năm nâng đỡ tuổi'],
-  can_khac_xuat: ['Phải chủ động, cố gắng thì được.', 'phải chủ động mới được'],
-  can_dong: ['Năm bình ổn.', 'năm bình ổn'],
-  can_sinh_xuat: ['Dễ hao tiền, tốn sức.', 'dễ hao tiền'],
-  can_khac_nhap: ['Năm khắc tuổi: nhiều trở ngại.', 'năm khắc tuổi'],
-  xung: ['Năm xung tuổi: dễ có thay đổi, va chạm.', 'năm xung tuổi'],
-  thien_khac_dia_xung: ['Năm vừa khắc vừa xung tuổi: cần đặc biệt thận trọng.', 'năm khắc và xung tuổi'],
-  pha: ['Dễ hao hụt, việc dở dang.', 'dễ hao hụt'],
-  nap_am_xau_sinh_xuat: ['Dễ hao sức, hao tiền.', 'dễ hao sức, hao tiền'],
-  nap_am_xau_khac_nhap: ['Dễ bị lấn át, khó tranh đua.', 'dễ bị lấn át'],
-  nap_am_tot: ['Năm hỗ trợ tuổi.', 'năm hỗ trợ tuổi'],
-  sat_thang: ['', 'có sao xấu, đề phòng hao tổn'],
-  sat_thang_nhe: ['', 'có sao xấu nhẹ, cẩn thận hơn'],
-  thang_khong_sat: ['', 'không có sao xấu đáng ngại']
-};
-const hoa1 = s => s.charAt(0).toUpperCase() + s.slice(1);
-function ngan(x, thang) {
-  const k = x.ma === 'nap_am_xau' ? 'nap_am_xau_' + x.qh : x.ma, v = NGAN[k] || ['', ''];
-  const doi = s => (thang ? s.replace(/^Năm /, 'Tháng ').replace(/^năm /, 'tháng ') : s);
-  return { du: doi(v[0]), ngan: doi(v[1]) };
-}
-const MUC_HOA = ['KHÓ', 'BÌNH', 'THUẬN'];
-const dauMuc = x => `${DAU[x.muc]}`;
-function nguoiTxt(r) {
-  return `👤 ${r.ten} · ${r.nam ? 'Nam' : 'Nữ'} · ${pad(r.d)}/${pad(r.m)}/${r.y}${r.am ? ' âm' + (r.leap ? ' nhuận' : '') : ''}, ` +
-    (r.mi == null ? `${r.h}h (giờ ${chiGio(r.h)})` : `${pad(r.h)}:${pad(r.mi)}`);
-}
-/* tháng: "Tháng bình ổn, không có sao xấu đáng ngại." */
-const thangCau = t => hoa1(t.ly_do.map(l => ngan(l, true).ngan).filter(Boolean).join(', ')) + '.';
-/* tổng kết bản tin tháng: nền 10 năm + năm + tháng */
-function tongThang(dv, th, mt) {
-  const n = dv ? ['Nền 10 năm đang khó.', 'Nền 10 năm ở mức bình.', 'Nền 10 năm đang tốt.'][dv.muc] : 'Chưa vào đại vận đầu tiên.';
-  const y = th.muc === 2 ? (dv && dv.muc === 2 ? 'Năm nay cũng thuận, nên mạnh dạn làm việc lớn' : 'Năm nay thuận, nên tận dụng nhưng đừng quá sức')
-    : th.muc === 1 ? 'Năm nay bình, cứ làm đều tay'
-    : (dv && dv.muc === 2 ? 'Năm nay khó nên giữ gìn hơn' : 'Năm nay khó, nên thận trọng, tránh mạo hiểm');
-  if (mt === 0 && th.muc === 0) return `${n} Năm nay và tháng này đều khó: nên thận trọng, giữ tiền, tránh mạo hiểm.`;
-  if (mt === 2 && th.muc === 2) return `${n} Năm nay và tháng này đều thuận: nên tranh thủ làm việc quan trọng.`;
-  const m = mt == null ? '' : ', ' + ['tháng này nên thận trọng, giữ tiền', 'tháng này cứ giữ nhịp bình thường', 'tháng này thuận, nên tranh thủ'][mt];
-  return `${n} ${y}${m}.`;
-}
-/* tổng kết bản tin năm theo cặp (10 năm, năm) */
-const TONG_NAM = {
-  '2_2': 'Nền 10 năm tốt, năm nay cũng thuận: nên mạnh dạn làm việc lớn.',
-  '2_1': 'Nền 10 năm tốt, năm nay bình: cứ theo đà mà làm.',
-  '2_0': 'Nền 10 năm vẫn tốt nên năm khó không đảo ngược được xu hướng.',
-  '1_2': 'Nền 10 năm bình, năm nay thuận: nên tận dụng nhưng đừng quá sức.',
-  '1_1': 'Nền 10 năm và năm nay đều bình: làm đều tay, giữ những gì đang có.',
-  '1_0': 'Nền 10 năm bình, năm nay khó: nên thận trọng, tránh mạo hiểm.',
-  '0_2': 'Nền 10 năm đang khó, năm thuận chỉ đỡ phần nhỏ: nên dùng năm này để củng cố.',
-  '0_1': 'Nền 10 năm đang khó: nên giữ gìn, chờ thời.',
-  '0_0': 'Nền 10 năm và năm nay đều khó: nên đặc biệt thận trọng, tránh mở rộng.'
-};
-function khoiNguoi(r, kieu, jdA, jdB, chiTiet) {
+/* Nội dung bản tin (tháng / năm / tuần) do assets/ban-tin.js ghép — dùng chung với web */
+function khoiNguoi(r, kieu, jdA, jdB) {
   const chart = AS.lapLaSo(inpOf(r));
-  const ds = cacThangHan(chart, jdA, jdB), th = VH.tieuHan(chart, ds[0].nam), dv = th.dai_van;
-  const thangs = ds.map(x => Object.assign(VH.thang(chart, x.nam, x.t), { from: x.from, namAm: x.nam }));
-  if (kieu === 'tuan') { // 1 dòng mức + 1 dòng tổng kết
-    const mt = thangs.map(t => `${dauMuc(t)} Tháng: ${t.nhan}`).join(' → ');
-    const lines = [`👤 ${r.ten}`, `${dv ? `${dauMuc(dv)} 10 năm: ${dv.nhan} · ` : ''}${dauMuc(th)} Năm: ${th.nhan} · ${mt}`];
-    const m = Math.min.apply(null, thangs.map(t => t.muc));
-    lines.push('👉 ' + ['Tuần này nên thận trọng, giữ tiền.', `Tuần này bình thường, giữ nhịp${th.muc === 0 ? ', tránh chi tiêu lớn' : ''}.`, 'Tuần này thuận, nên tranh thủ việc quan trọng.'][m]);
-    return lines.join('\n');
-  }
-  const L = [nguoiTxt(r), ''];
-  if (dv) {
-    L.push(`${dauMuc(dv)} 10 năm này (${dv.tu}–${dv.den} tuổi âm): ${MUC_HOA[dv.muc]}`);
-    dv.ly_do.forEach(x => { const c = ngan(x).du; if (c) L.push('• ' + c); });
-  } else L.push('▫️ Chưa vào đại vận đầu tiên.');
-  L.push('', `${dauMuc(th)} Năm ${th.nam} (${th.tuoi_mu} tuổi âm): ${MUC_HOA[th.muc]}`);
-  th.ly_do.forEach(x => { const c = ngan(x).du; if (c) L.push('• ' + c); });
-  thangs.forEach((t, i) => {
-    if (t.namAm !== thangs[0].namAm && (i === 0 || thangs[i - 1].namAm !== t.namAm)) { const t2 = VH.tieuHan(chart, t.namAm); L.push('', `${dauMuc(t2)} Năm ${t2.nam}: ${MUC_HOA[t2.muc]}`); }
-    L.push('', `${thangs.length > 1 ? `Từ ${pad(t.from.d)}/${pad(t.from.m)} – ` : ''}${dauMuc(t)} Tháng ${t.thang}: ${MUC_HOA[t.muc]}`, '• ' + thangCau(t));
-  });
-  L.push('', '👉 ' + tongThang(dv, th, Math.min.apply(null, thangs.map(t => t.muc))));
-  return L.join('\n');
+  if (kieu === 'tuan') return [`👤 ${r.ten}`].concat(BT.tuan(chart, jdA, jdB)).join('\n');
+  return [BT.nguoi(r), ''].concat(BT.thang(chart, jdA, jdB)).join('\n');
 }
-/* Bản tin năm âm: 10 năm, năm, danh sách tháng thuận/khó, lý do tháng khó (gom nhóm), tổng kết */
-function khoiNam(r, namAm) {
-  const chart = AS.lapLaSo(inpOf(r)), th = VH.tieuHan(chart, namAm), dv = th.dai_van;
-  const L = [nguoiTxt(r), ''];
-  if (dv) { const d0 = ngan(dv.ly_do[0]).ngan; L.push(`${dauMuc(dv)} 10 năm này (${dv.tu}–${dv.den} tuổi âm): ${MUC_HOA[dv.muc]}${d0 ? ' – ' + d0 + '.' : ''}`); }
-  else L.push('▫️ Chưa vào đại vận đầu tiên.');
-  const ly = th.ly_do.map(x => ngan(x).ngan).filter(Boolean);
-  L.push(`${dauMuc(th)} Năm nay (${th.tuoi_mu} tuổi âm): ${MUC_HOA[th.muc]}${ly.length ? ' – ' + ly.join(', ') + '.' : ''}`, '');
-  const ts = VH.cacThang(chart, namAm), thuan = ts.filter(t => t.muc === 2), kho = ts.filter(t => t.muc === 0);
-  if (thuan.length) L.push(`${DAU[2]} Tháng thuận: ${thuan.map(t => t.thang).join(', ')}`);
-  if (kho.length) L.push(`${DAU[0]} Tháng khó: ${kho.map(t => t.thang).join(', ')}`);
-  if (thuan.length + kho.length < 12) L.push(`${DAU[1]} ${thuan.length + kho.length ? 'Các tháng còn lại' : 'Cả 12 tháng'}: bình`);
-  if (kho.length) { // lý do tháng khó, gom các tháng cùng lý do
-    const nhom = [];
-    kho.forEach(t => {
-      const can = t.ly_do[0], canXau = can.ma === 'can_sinh_xuat' || can.ma === 'can_khac_nhap', sat = t.ly_do.some(l => l.ma === 'sat_thang');
-      const lyDo = [canXau ? (can.ma === 'can_khac_nhap' ? 'tháng khắc tuổi' : 'dễ hao tiền') : '', sat ? 'có sao xấu' : ''].filter(Boolean).join(', ');
-      const g = nhom.find(x => x.ly === lyDo); if (g) g.t.push(t.thang); else nhom.push({ ly: lyDo, t: [t.thang] });
-    });
-    L.push('', 'Lý do tháng khó:', ...nhom.map(g => `• Tháng ${g.t.join(', ')}: ${g.ly}`));
-  }
-  const cuoi = [kho.length ? 'các tháng khó nên thận trọng, giữ tiền' : '', thuan.length ? `tháng ${thuan.map(t => t.thang).join(', ')} là lúc nên làm việc quan trọng` : ''].filter(Boolean);
-  L.push('', '👉 ' + (dv ? TONG_NAM[dv.muc + '_' + th.muc] : 'Chưa vào đại vận đầu tiên nên xem năm là chính.') + (cuoi.length ? ' ' + hoa1(cuoi.join('; ')) + '.' : ''));
-  return L.join('\n');
-}
-function namAmHomNay(now) { return AL.solar2lunar(now.d, now.m, now.y, 7).y; }
-function tuanTiep(now) { const t = ((8 - now.wd) % 7) || 7; return [now.jd + t, now.jd + t + 6]; }
-function tuanNay(now) { const back = (now.wd + 6) % 7; return [now.jd - back, now.jd - back + 6]; }
-function thangAmChua(jd) { const o = jd2(jd), r = AL.lunarMonthRange(o.d, o.m, o.y, 7); return [r.startJd, r.endJd]; }
-function tieuDe(kieu, a, b) {
-  if (kieu === 'nam') { // a = năm âm
-    const s1 = AL.lunar2solar(1, 1, a, 0, 7), s2 = AL.lunar2solar(1, 1, a + 1, 0, 7), e = jd2(AL.jdFromDate(s2.d, s2.m, s2.y) - 1);
-    return `🎆 NĂM ${AS.CAN[(a + 6) % 10 + 1].toUpperCase()} ${CHI[(a + 8) % 12 + 1].toUpperCase()} ${a}\n${fmtD(s1)} – ${fmtD(e)}`;
-  }
-  const oa = jd2(a), ob = jd2(b);
-  if (kieu === 'tuan') {
-    const la = AL.solar2lunar(oa.d, oa.m, oa.y), lb = AL.solar2lunar(ob.d, ob.m, ob.y);
-    return `📅 TUẦN ${pad(oa.d)}/${pad(oa.m)} – ${fmtD(ob)} (${fmtAm(la)} – ${fmtAm(lb)} âm)`;
-  }
-  const l = AL.solar2lunar(oa.d, oa.m, oa.y);
-  const can = AS.CAN[(l.y + 6) % 10 + 1], chi = CHI[(l.y + 8) % 12 + 1];
-  let s = `🌙 THÁNG ${l.m}${l.leap ? ' NHUẬN' : ''} ÂM LỊCH · năm ${can} ${chi}\n${fmtD(oa)} – ${fmtD(ob)}`;
-  if (l.leap) s += `\n(Tháng nhuận: 15 ngày đầu tính như tháng ${l.m}, từ ngày 16 như tháng ${l.m % 12 + 1})`;
-  return s;
-}
+function khoiNam(r, namAm) { return [BT.nguoi(r), ''].concat(BT.nam(AS.lapLaSo(inpOf(r)), namAm)).join('\n'); }
+const namAmHomNay = now => BT.namAm(now);
+const tuanTiep = now => BT.tuanTiep(now);
+const tuanNay = now => BT.tuanNay(now);
+const thangAmChua = jd => BT.thangAmChua(jd);
+const tieuDe = (kieu, a, b) => BT.tieuDe(kieu, a, b);
 function banTinMot(r, kieu, a, b, chiTiet, coTieuDe) {
   let body;
-  try { body = kieu === 'nam' ? khoiNam(r, a) : khoiNguoi(r, kieu, a, b, chiTiet); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
+  try { body = kieu === 'nam' ? khoiNam(r, a) : khoiNguoi(r, kieu, a, b); } catch (e) { body = `👤 ${moTa(r)}\nLỗi lập lá số: ${e.message}`; }
   return (coTieuDe ? tieuDe(kieu, a, b) + '\n\n' : '') + body + '\n\n' + CUOI;
 }
 
@@ -578,6 +439,7 @@ function xuLyNut(env, cq) {
     const r = mine[+p[3]];
     if (!r) return tl('Danh sách đã thay đổi, gõ lại lệnh.', true);
     tl(viec === 'laso' ? 'Đang vẽ lá số…' : viec === 'huy' ? 'Đã xóa' : 'Đang lập bản tin…');
+    try { sua(env, chat, mid, `👤 Đã chọn: ${r.ten}`); } catch (e) { } // bỏ nút chọn để không bấm lại
     return lamViec(env, chat, uid, viec, r, mid);
   }
   if (p[0] !== 'w') return tl('');

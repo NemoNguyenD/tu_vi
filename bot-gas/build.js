@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const goc = path.join(__dirname, '..');
 const doc = f => fs.readFileSync(path.join(goc, f), 'utf8');
-const parts = ['assets/am-lich.js', 'assets/an-sao.js', 'assets/sao-luu.js', 'assets/luan-giai.js', 'assets/van-han.js'].map(f => `// ===== ${f} =====\n` + doc(f));
+const parts = ['assets/am-lich.js', 'assets/an-sao.js', 'assets/sao-luu.js', 'assets/luan-giai.js', 'assets/van-han.js', 'assets/ban-tin.js'].map(f => `// ===== ${f} =====\n` + doc(f));
 parts.push('// ===== data/luan-giai/van-han.json (kho câu vận hạn) =====\n(typeof globalThis !== \'undefined\' ? globalThis : this).KHO_VAN_HAN = ' + JSON.stringify(JSON.parse(doc('data/luan-giai/van-han.json'))) + ';');
 const out = `// Bot Tử Vi — Google Apps Script. File tự sinh bởi bot-gas/build.js, đừng sửa tay.\n` +
   `// An sao: chuyển từ lasotuvi (MIT, (c) 2016 doanguyen). Âm lịch: Hồ Ngọc Đức.\n` + parts.join('\n') + '\n// ===== bot-gas/src/bot-src.js =====\n' + doc('bot-gas/src/bot-src.js');

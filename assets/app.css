@@ -24,9 +24,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.45 system-u
   padding:0 max(8px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(8px,env(safe-area-inset-left))}
 a{color:var(--blue)}
 button{font:inherit;color:inherit;cursor:pointer}
-.top{padding:10px 2px 4px;position:relative}
-.theme-sw{position:absolute;top:8px;right:2px}.theme-sw button{padding:4px 9px;min-height:32px;font-size:12px}
-@media (max-width:420px){.top h1{padding-right:150px}}
+.top{padding:10px 2px 4px;position:relative}.top h1,.top .sub{padding-right:46px}
+/* nút sáng/tối: hiện mặt trời khi đang tối (bấm → sáng), mặt trăng khi đang sáng (bấm → tối) */
+.theme-btn{position:absolute;top:8px;right:2px;width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+.theme-btn svg{width:20px;height:20px}.theme-btn .ic-sun{fill:currentColor;stroke:currentColor;stroke-width:1.8}.theme-btn .ic-moon{fill:currentColor}
+.theme-btn .ic-sun{display:none}
+:root[data-theme=dark] .theme-btn .ic-sun{display:block}:root[data-theme=dark] .theme-btn .ic-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .theme-btn .ic-sun{display:block}:root:not([data-theme=light]) .theme-btn .ic-moon{display:none}}
 .top h1{margin:0;font-size:18px;color:var(--acc)}
 .sub{margin:2px 0 0;color:var(--mute);font-size:12px}
 
@@ -75,7 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gl-pop{position:absolute;z-index:20;background:#2a2420;color:#fff;font-size:13.5px;line-height:1.45;padding:8px 10px;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .gl-pop b{color:#ffd98a}
 .in-pop .btn{display:block;width:100%;margin-top:8px;text-align:left}.in-pop .btn.ghost{color:#ffd98a;border-color:#ffd98a}
-.chua-lap .hours,.chua-lap .opts,.chua-lap main.layout,.chua-lap .lgct,.chua-lap .vh{display:none!important}
+.chua-lap .hours,.chua-lap .opts,.chua-lap main.layout,.chua-lap .lgct,.chua-lap .vh,.chua-lap .tomtat{display:none!important}
 .chua-lap .form-box{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a2420;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;z-index:30;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.25)}
 .cach-doc{margin:4px 0 2px;font-size:13.5px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:2px 10px}
@@ -127,6 +131,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (min-width:1000px){
   body{max-width:1400px;margin:0 auto}
   .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:12px;align-items:start}
+  .layout .tomtat{grid-column:1;margin-top:0}.layout .detail{grid-column:2;grid-row:1 / span 2}
   .detail{margin-top:0;position:sticky;top:64px;max-height:calc(100vh - 76px);overflow:auto}
   .cell{min-height:150px}
   .hours{flex-wrap:wrap}
@@ -171,6 +176,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .grp.tb p{margin:3px 0;font-size:13.5px}.grp.tb .ok{color:var(--good)}.grp.tb .ko{color:var(--bad)}
 .vh{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
+/* ---------- tóm tắt dễ hiểu (dùng chung câu chữ với bot) ---------- */
+.tomtat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}
+.tomtat h2{margin:0 0 6px;font-size:17px;color:var(--acc)}
+.tomtat-cards{display:grid;gap:10px}
+.tomtat-card{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.tomtat-card h3{margin:0 0 4px;font-size:14px;color:var(--mute);font-weight:600;white-space:pre-line}
+.tomtat-card p{margin:4px 0;font-size:14.5px;line-height:1.5}.tomtat-card p.tomtat-m{font-weight:700}
+.tomtat-card ul{margin:2px 0 4px;padding-left:18px;font-size:14px;line-height:1.5}
+.tomtat-card .tomtat-tong{background:var(--warn);color:var(--warn-ink);border-radius:6px;padding:6px 8px;margin-top:8px}
+.tomtat-cuoi{margin:8px 0 0;font-size:13px;color:var(--mute)}
 .vh h2{margin:0 0 4px;font-size:17px;color:var(--acc)}
 .vh-h{font-size:14px;margin:10px 0 6px}.vh-h small{font-weight:400;color:var(--mute)}
 .dv-strip{display:flex;gap:2px;overflow-x:auto;padding:4px 2px 2px;scrollbar-width:thin}
@@ -227,10 +242,11 @@ body:not(.in-lg) #lgBody,body:not(.in-lg) .lg-ref{display:none}
     --vh0:#c9a24f;--vh1:#9a7114;--vh2:#5e4206;--good:#1f7a3a;--bad:#a8261c;--blue:#1f4f8a;--warn:#fbecd9;--warn-ink:inherit}
   :root:root:root .board.full{--k:#636363;--m:#1a7a34;--t:#1b1b1b;--h:#c42419;--o:#9a5c00}
   :root:root:root .seg button[aria-checked=true]{color:#fff}
-  .theme-sw{display:none!important}
+  .theme-btn{display:none!important}
   body{background:#fff;padding:0;max-width:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .top,.form-box,.hours,.opts,.detail,.foot,noscript,.lgct,.vh{display:none!important}
   body.in-lg .vh{display:block!important;break-before:page;border:0;padding:0}
+  .tomtat{display:none!important}body.in-lg .tomtat{display:block!important;break-before:page;border:0;padding:0}.tomtat-card{break-inside:avoid}
   .vh-bang{display:none!important}.dv{flex:1 1 0;min-width:0}
   body.in-lg .lgct{display:block!important;break-before:page;border:0;padding:0}
   body.in-lg .lgct .lg-toggle{display:none}
