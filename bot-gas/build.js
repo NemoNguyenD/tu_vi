@@ -30,6 +30,7 @@ fs.writeFileSync(path.join(goc, 'data/luan-giai/van-mau-bot.json'), JSON.stringi
 // Kho gọn cho web: chỉ phần web hiển thị (văn mới + điều kiện), bỏ câu trích và văn cũ để tải nhanh
 const web = kho.muc.filter(m => m.duyet).map(m => {
   const o = { id: m.id, dieu_kien: m.dieu_kien, van_chung: m.van_chung, nhanh: m.nhanh || [], duyet: true, duyet_moi: !!m.duyet_moi };
+  if (m.loai_chung) o.loai_chung = m.loai_chung; // loại câu (thuan/luu_y/trung/so) để web chia nhóm
   if (m.van_chung == null) { o.van_mau = m.van_mau; if (m.theo_can && m.theo_can.length) o.theo_can = m.theo_can; }
   if (m.muon_doi_cung) o.muon_doi_cung = true;
   if (m.uu_tien) o.uu_tien = m.uu_tien;

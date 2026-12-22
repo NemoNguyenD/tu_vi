@@ -175,7 +175,10 @@
     if (!kho) html += '<p class="empty">Đang tải luận giải…</p>';
     else {
       var lgP = window.LuanGiai.ghep(engChart(), kho, st.nhap, { ten: tenNguoi() }).phan1.filter(function (p) { return p.cung === h.palace; })[0];
-      html += lgP && lgP.muc.length ? lgP.muc.map(function (m) { return vanHtml(m); }).join('') : '<p class="empty">Sách không có đoạn luận riêng cho các sao ở cung này.</p>';
+      var kq = lgP ? window.LuanGiai.tongHop(lgP.muc, engChart(), tenNguoi() ? tenNguoi().split(/\s+/).pop() : '') : { rong: true };
+      var g3 = function (t, l, c, ghi) { return l && l.length ? '<div class="lg-g ' + c + '"><h5>' + t + (ghi ? ' <small>' + ghi + '</small>' : '') + '</h5><ul>' + l.map(function (x) { return '<li>' + TN.gan(esc(x)) + '</li>'; }).join('') + '</ul></div>' : ''; };
+      html += kq.rong ? '<p class="empty">Sách chưa có đoạn luận cho các sao ở cung này.</p>'
+        : g3('Đặc điểm', kq.so.concat(kq.dac_diem), 'g-dd') + g3('Mặt thuận', kq.thuan, 'g-tot') + g3('Cần lưu ý', kq.luu_y, 'g-xau', 'xu hướng theo sách');
     }
     var key = notesKey(ch), n = key && notes && notes[key] && notes[key][h.palace];
     if (n) html += '<details class="lg-old"><summary>Phân tích theo lá số mẫu (repo gốc)</summary><p>' + esc(n.text) + '</p>' + (n.base ? '<p class="base">' + esc(n.base) + '</p>' : '') + '</details>';
@@ -266,9 +269,16 @@
     if (!kho) { box.innerHTML = '<p class="empty">Đang tải…</p>'; return; }
     var r = window.LuanGiai.ghep(engChart(), kho, st.nhap, { ten: tenNguoi() }), html = '';
     if (st.nhap) html += '<p class="lg-draft">Đang xem cả bản nháp chưa duyệt.</p>';
-    var doan = vanHtml;
+    var LG = window.LuanGiai, ch0 = engChart(), tenGoi = tenNguoi() ? tenNguoi().split(/\s+/).pop() : '';
+    /* mỗi cung / chủ đề: Số liệu + Đặc điểm → Mặt thuận → Cần lưu ý (thiết kế 22/12) */
+    var nhomHtml = function (tieu, list, cls, ghi) {
+      return list.length ? '<div class="lg-g ' + cls + '"><h5>' + tieu + (ghi ? ' <small>' + ghi + '</small>' : '') + '</h5><ul>' + list.map(function (x) { return '<li>' + TN.gan(esc(x)) + '</li>'; }).join('') + '</ul></div>' : '';
+    };
     var khoi = function (tieuDe, muc, id) {
-      return '<section class="lg-cung" id="' + id + '"><h4>' + tieuDe + '</h4>' + (muc.length ? muc.map(doan).join('') : '<p class="empty">Chưa có dữ liệu.</p>') + '</section>';
+      var k = LG.tongHop(muc, ch0, tenGoi), nhap = muc.some(function (m) { return !m.duyet || m.van_nhap; });
+      var body = k.rong ? '<p class="empty">Sách chưa có đoạn luận cho các sao ở cung này.</p>'
+        : nhomHtml('Đặc điểm', k.so.concat(k.dac_diem), 'g-dd') + nhomHtml('Mặt thuận', k.thuan, 'g-tot') + nhomHtml('Cần lưu ý', k.luu_y, 'g-xau', 'xu hướng theo sách, không phải điều chắc chắn');
+      return '<section class="lg-cung" id="' + id + '"><h4>' + tieuDe + (nhap ? ' <span class="tag-draft">có đoạn nháp</span>' : '') + '</h4>' + body + '</section>';
     };
     html += '<nav class="lg-nav" aria-label="Đi tới cung">' + r.phan1.map(function (p, i) { return '<a href="#lgc' + i + '">' + esc(p.cung) + ' <small>' + esc(NGAN[p.cung] || '') + '</small></a>'; }).join('') + '<a href="#lgp2">Theo chủ đề</a></nav>';
     html += '<h3 class="lg-part">Phần 1 · Luận 12 cung</h3>';

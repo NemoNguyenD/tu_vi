@@ -177,6 +177,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grp.tb p{margin:3px 0;font-size:13.5px}.grp.tb .ok{color:var(--good)}.grp.tb .ko{color:var(--bad)}
 .vh{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px}
 /* ---------- tóm tắt dễ hiểu (dùng chung câu chữ với bot) ---------- */
+.lg-g{margin:6px 0 8px}.lg-g h5{margin:0 0 2px;font-size:13.5px;letter-spacing:.2px}.lg-g h5 small{font-weight:400;color:var(--mute);font-size:12px}
+.lg-g ul{margin:2px 0;padding-left:18px}.lg-g li{margin:3px 0;line-height:1.55;font-size:14.5px}
+.g-dd h5{color:var(--mute)}.g-tot h5{color:var(--good)}.g-xau h5{color:var(--bad)}
 .tomtat{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px}
 .tomtat h2{margin:0 0 6px;font-size:17px;color:var(--acc)}
 .tomtat-cards{display:grid;gap:10px}

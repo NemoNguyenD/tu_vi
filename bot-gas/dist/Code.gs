@@ -556,6 +556,99 @@
     return s;
   }
 
+  /* Câu của 1 mục, tách theo đoạn (câu chung + từng nhánh), kèm loại: thuan | luu_y | trung | so (đã gắn sẵn trong kho).
+     Xưng hô để dạng ký tự \u0001 (anh/chị) và \u0002 (Anh/Chị) — tongHop() thay bằng tên ở lần đầu. */
+  function vanCau(m, h, chart) {
+    var base = { xh: '\u0001', Xh: '\u0002', cung: h.palace, chi: h.chi, can: canNam(chart) }, out = [];
+    if (m.van_chung) out.push({ t: thayChu(m.van_chung, base), loai: m.loai_chung || 'trung' });
+    (m.nhanh || []).forEach(function (n) {
+      var r = xetNhanh(n, h, chart, (m.dieu_kien.sao || [])[0]);
+      if (r) out.push({ t: thayChu(n.van, Object.assign({}, base, r)), loai: n.loai || 'trung' });
+    });
+    if (m.muon && out.length) out[0].t = out[0].t.replace(/^Cung (\S+ \S+) có /, 'Cung $1 mượn sao cung đối diện: ');
+    return out.map(function (o) { return { t: o.t.charAt(0).toUpperCase() + o.t.slice(1), loai: o.loai, muon: !!m.muon, cung: (m.dieu_kien.cung || [])[0] || '' }; });
+  }
+
+  /* ---------- Tổng hợp câu theo nhóm (thiết kế 22/12: R1 nhóm, R2 gộp, R3 số liệu, R4 câu cụt, R6 cung trống, R7 giọng văn) ---------- */
+  var CUT = /^(Cung \S+(?: \S+)? (?:có|mượn sao cung đối diện:) [^,;.]+|Mệnh có [^,;.]+)\.?$/;
+  var NOI = /^(Tuy nhiên|Tuy vậy|Ngoài ra|Thêm vào đó|Riêng ở đây),?\s*/;
+  var GOP = /^(Trong tam phương cung \S+(?: \S+)?|Ở cung xung chiếu|Ở hai cung tam hợp|Ngay tại cung \S+(?: \S+)?|Cung đối diện) có (.+?),? nên (.+?)\.?$/;
+  var NHAY = /(kết hôn|hôn nhân|vợ chồng|bạn đời|cha mẹ|khắc cha|khắc mẹ|con nuôi|con cái|hiếm|nghèo|giáng chức|tai họa|tai nạn|bệnh|sức khỏe|chia ly|phản bội|cô đơn|chết|yểu)/i;
+  var MEM = /(^|[^\p{L}])(dễ|có thể|thường|hay|khoảng|nếu)([^\p{L}]|$)/u;
+  var hoa = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  var laHoa = function (c) { return c && c !== c.toLowerCase(); };
+  var chuan = function (t) { return t.toLowerCase().replace(/[\u0001\u0002]/g, 'x').replace(/[.,;:()]/g, '').replace(/(^| )(được|rất)(?= )/g, ' ').replace(/\s+/g, ' ').trim(); };
+  var bot = function (t) { return t.replace(/\.\s*$/, ''); };
+  /* số liệu: "khoảng 3–4 con", "3 con gái, 2 con trai", "1 anh chị em", "chỉ còn 2 người" */
+  function docSo(t) {
+    var so = [], m, re = /(\d+)\s*(?:–\s*(\d+)\s*)?(con gái|con trai|con|anh chị em|người)/g, gt = 0, tg = 0, cuoi = -1;
+    while ((m = re.exec(t))) {
+      if (m[3] === 'con gái') gt = +m[1]; else if (m[3] === 'con trai') tg = +m[1];
+      else { so.push(+m[1]); if (m[2]) so.push(+m[2]); }
+      cuoi = m.index + m[0].length;
+    }
+    if (gt || tg) so.push(gt + tg);
+    return { so: so, cuoi: cuoi, it: /(ít con|hiếm|chỉ có|chỉ còn|chỉ 1|ít anh chị em)/.test(t) };
+  }
+  function tongHop(muc, chart, ten) {
+    var xh = chart.gender === 'Nữ' ? 'chị' : 'anh', nhom = { trung: [], thuan: [], luu_y: [] }, so = {}, cauSo = [];
+    var segs = [];
+    muc.forEach(function (m) { (m.cau || [{ t: m.van || m.van_mau || '', loai: 'trung', cung: '' }]).forEach(function (c) { segs.push(c); }); });
+    segs = segs.filter(function (c) { return c.t && !(CUT.test(c.t.trim()) && !/ nên | là | đây /.test(c.t)); }); // R4: chỉ bỏ câu chỉ nêu tên sao
+    var them = function (loai, t, muon) { t = hoa(bot(t.trim().replace(NOI, ''))); if (t) nhom[loai].push({ t: t, muon: muon }); };
+    segs.forEach(function (c) {
+      if (c.loai !== 'so') return them(c.loai, c.t, c.muon);
+      var x = docSo(c.t), k = c.cung || '';
+      so[k] = so[k] || { so: [], it: false };
+      so[k].so = so[k].so.concat(x.so); so[k].it = so[k].it || x.it;
+      // phần còn lại sau con số (vd ", con dễ nuôi", "nhưng dễ sớm có hình khắc với con") giữ thành câu riêng
+      var duoi = x.cuoi >= 0 ? c.t.slice(x.cuoi) : (c.t.match(/hiếm muộn,?\s*(.*)$/) || [, ''])[1];
+      duoi = (duoi || '').replace(/^[\s,;.]+/, '').replace(/^(nhưng|lại|và)\s+/, '').replace(/^gái trước trai sau/, 'Con gái trước, con trai sau');
+      if (/^nếu /i.test(duoi)) duoi = '';
+      duoi = duoi.replace(/^(lại\s+)?càng\s+/, '');
+      if (duoi && !/^(con|anh chị em|vợ|người|\S+ \S+ (đi|ở))/i.test(duoi)) duoi = (k === 'Huynh Đệ' ? 'Anh chị em ' : 'Đường con cái ') + duoi; // điều kiện kèm con số (vd "nếu không có sát tinh") không đứng riêng được
+      if (duoi.replace(/\.$/, '').trim().length > 3) them(/(khắc|khó|hiếm|không|chậm|muộn)/.test(duoi) ? 'luu_y' : 'thuan', duoi, c.muon);
+    });
+    Object.keys(so).forEach(function (k) { // R3: 1 dòng số liệu mỗi cung
+      var s = so[k], dv = k === 'Huynh Đệ' ? 'anh chị em' : 'con', ten2 = k === 'Huynh Đệ' ? 'Về số anh chị em' : 'Về số con';
+      var a = s.so.filter(function (n) { return n > 0; }), lo = a.length ? Math.min.apply(null, a) : 0, hi = a.length ? Math.max.apply(null, a) : 0;
+      var c = a.length ? ten2 + ': sách nêu ' + (lo === hi ? 'khoảng ' + lo + ' ' + dv : 'từ ' + lo + ' đến ' + hi + ' ' + dv + ' tùy sao') + (s.it ? '; có sao xấu nên thiên về ít' : '')
+        : ten2 + ': sách cho là ' + (dv === 'con' ? 'đường con cái hiếm muộn, ít con' : 'ít anh chị em');
+      cauSo.push(c + '.');
+    });
+    var ra = {};
+    ['trung', 'thuan', 'luu_y'].forEach(function (g) { // R2: bỏ trùng, gộp câu cùng "nơi có sao nên …"
+      var thay = {}, gop = {}, list = [];
+      nhom[g].forEach(function (o) {
+        var t = o.t + (o.muon ? ' (mượn sao cung đối diện)' : '');
+        var n = chuan(t), duoiDayLa = /đây là (.+)$/.exec(n);
+        if (thay[n] || (duoiDayLa && thay['@' + duoiDayLa[1]])) return;
+        thay[n] = 1; if (duoiDayLa) thay['@' + duoiDayLa[1]] = 1;
+        var mg = GOP.exec(o.t);
+        if (mg && !o.muon) {
+          var key = mg[1] + '|' + mg[2];
+          var moi = !gop[key];
+          if (moi) { gop[key] = { noi: mg[1], sao: mg[2], y: [] }; list.push(gop[key]); }
+          mg[3].split(/;\s*/).forEach(function (y) { if (y && gop[key].y.map(chuan).indexOf(chuan(y)) < 0) gop[key].y.push(y); });
+          return;
+        }
+        list.push(t);
+      });
+      ra[g] = list.map(function (x) {
+        var t = typeof x === 'string' ? x : x.noi + ' có ' + x.sao + ' nên' + (x.y.length > 1 ? ': ' + x.y.join('; ') : ' ' + x.y[0]);
+        if (g === 'luu_y' && NHAY.test(t) && !MEM.test(t)) // R7: chủ đề nhạy cảm, câu quá chắc chắn → "Theo sách, …"
+          t = 'Theo sách, ' + (/^(Cung|Trong|Ngay|Ở|Mệnh) /.test(t) || !laHoa((t.split(' ')[1] || '').charAt(0)) ? t.charAt(0).toLowerCase() + t.slice(1) : t).replace(/^\u0002/, '\u0001');
+        return t + '.';
+      });
+    });
+    // xưng hô: lần đầu trong cung gọi kèm tên ("chị Hạnh"), các lần sau "chị"
+    var lan = 0, Xh = hoa(xh);
+    var goi = function (t) { return t.replace(/[\u0001\u0002]/g, function (c) { lan++; return (c === '\u0002' ? Xh : xh) + (lan === 1 && ten ? ' ' + ten : ''); }); };
+    var kq = { so: cauSo, dac_diem: ra.trung.map(goi), thuan: ra.thuan.map(goi), luu_y: ra.luu_y.map(goi) };
+    kq.rong = !kq.so.length && !kq.dac_diem.length && !kq.thuan.length && !kq.luu_y.length;
+    return kq;
+  }
+
   /* kho: {muc:[...]}; nhap: true để hiện cả mục chưa duyệt */
   function ghep(chart, kho, nhap, opt) {
     var ten = opt && opt.ten ? String(opt.ten).trim().split(/\s+/).pop() : '';
@@ -591,7 +684,7 @@
         if (m.van_chung == null || !(m.duyet_moi || nhap)) return m;
         var hh = h;
         if (m.muon) { var idDoi2 = ((h.id + 5) % 12) + 1; for (var k2 in chart.houses) if (chart.houses[k2].id === idDoi2) hh = chart.houses[k2]; }
-        return Object.assign({}, m, { van: vanMoi(m, hh, chart, ten), van_nhap: !m.duyet_moi, van_can: null });
+        return Object.assign({}, m, { van: vanMoi(m, hh, chart, ten), cau: vanCau(m, hh, chart), van_nhap: !m.duyet_moi, van_can: null });
       }).filter(function (m) { return m.van !== ''; }); // văn mới rỗng (không câu nào khớp lá số) → không hiện
       return { cung: palace, chi: h ? h.chi : '', muc: list };
     });
@@ -603,7 +696,7 @@
     return { phan1: phan1, phan2: phan2, so_muc: muc.length };
   }
 
-  var api = { ghep: ghep, vanMoi: vanMoi, THU_TU: THU_TU, CHU_DE: CHU_DE };
+  var api = { ghep: ghep, vanMoi: vanMoi, vanCau: vanCau, tongHop: tongHop, THU_TU: THU_TU, CHU_DE: CHU_DE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else g.LuanGiai = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
 
